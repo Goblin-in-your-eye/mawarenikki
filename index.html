@@ -288,7 +288,7 @@ const STARK=.001,STARM=500; // 持っているほし1個あたりの増え方と
 const starUp=()=>STARK*Math.min(STARM,S.star),achUp=()=>ACH.reduce((a,x)=>a+(S.ac[x[0]]?x[2]:0),0);
 const goodsAll=()=>GOODS.length+COLS.filter(i=>!['green','rainbow','gold'].includes(i[0])).length+1;
 function checkAch(){if(still())return; // 静かな場面のあいだは待つ
-  for(const x of ACH)if(!S.ac[x[0]]&&x[3]()>=x[4]()){S.ac[x[0]]=1;toast('ごほうび「'+x[1]+'」\n増え方が、ずっと +'+Math.round(x[2]*100)+'%になります。'+(x[0]==='all'?'時計塔に、金の旗が立ちました。\n校庭に、金色のうさぎがやってきました。':x[0]==='fin'?'\n校庭に、宇宙柄のうさぎがやってきました。':''));[523,659,784,1047].forEach((f,j)=>bp(f,1,.045,'',j*.12));save();if(ACH.every(q=>S.ac[q[0]]))setTimeout(()=>ask('ごほうび、ぜんぶそろいました','ここまで遊んでくれて、ありがとう。\n\nもう集めるものはありません。\n校舎は、これからもここにあります。\n好きなときに来て、好きなだけながめていってください。','とじる','',null,null,1),2400)}} // 最後のごほうびのときだけ。「とじる」でしか閉じない
+  for(const x of ACH)if(!S.ac[x[0]]&&x[3]()>=x[4]()){S.ac[x[0]]=1;toast('ごほうび「'+x[1]+'」\n増え方が、ずっと +'+Math.round(x[2]*100)+'%になります。'+(x[0]==='all'?'時計塔に、金の旗が立ちました。\n校庭に、金色のうさぎがやってきました。':x[0]==='fin'?'\n校庭に、宇宙柄のうさぎがやってきました。':''));[523,659,784,1047].forEach((f,j)=>bp(f,1,.045,'',j*.12));save();if(ACH.every(q=>S.ac[q[0]]))setTimeout(()=>ask('コンプリート！','おめでとうございます！\nごほうび、コンプリートです。\n\nここまで遊んでくれてありがとう！\nぜひみんなにスコアを共有してみてね！\n\nあなたの遊んだ証はいつまでもここにあります。\n好きな時にまた来てね。','とじる','',null,null,1),2400)}} // 最後のごほうびのときだけ。「とじる」でしか閉じない
 let achKey='';
 function drawAch(){
   if($('emoji').hidden)return;
@@ -576,7 +576,10 @@ function bike(bx,by,go,ride,mv,q){
   if(ride){R(bx+7,by-18,6,9,'#3d4f8f');R(bx+12,by-16,3,2,'#3d4f8f');R(bx+15,by-14,4,2,'#f0c3a0');R(bx+7,by-25,7,7,'#f0c3a0');R(bx+6,by-27,8,4,'#4a2838');R(bx+6,by-24,2,4,'#4a2838');R(bx+12,by-22,1,2,'#4a2838');
     if(S.st){R(bx+6,by-19,8,2,'#3f9a63');R(bx+3,by-18+(ph?1:0),4,2,'#3f9a63')}R(bx+4,by-17,3,6,'#8a5e50');const l=mv&&ph?1:0;R(bx+10,by-9,5,3,'#2a2150');R(bx+13-l*2,by-7,2,6-l*2,'#2a2150');R(bx+13-l*2,by-1-l*2,4,1,'#fff4e0')}
   if(go){const lamp=ride||Math.sin(clock*2)>-.6;R(bx+23,by-6,3,2,glow('club',4)?'#fff':lamp?'#ffd27a':'#8a6a50');if(ride){g.globalAlpha=.22;g.fillStyle='#ffe9b0';g.beginPath();g.moveTo(bx+26,by-6);g.lineTo(bx+44,by-2);g.lineTo(bx+44,by+8);g.fill();g.globalAlpha=1}
-    if(ride&&!mv&&!calm&&q>8.2&&q<9.6){g.globalAlpha=1;if(ph)for(const[x,y]of[[17,-15],[21,-16],[24,-13]])R(bx+x,by+y,1,2,'#ffd27a')}}
+    if(ride){const t=!mv&&!calm&&q>8.2&&q<9.6?q-8.2:-1,hit=t>=0&&[0,.45].some(h=>t>=h&&t<h+.12); /* ハンドルの小さなベル。止まったら、チリン、チリンの2回、手がとどいて白く光り、♪がひとつずつすっと上がって消える(2026-12-19 見本のH) */
+      R(bx+19,by-12,3,2,hit?'#ffffff':t>=0?'#ffd27a':'#c9a24a');if(t>=0)R(bx+20,by-13,1,1,hit?'#ffffff':'#c9a24a');
+      if(hit){R(bx+18,by-12,1,1,'#f0c3a0');R(bx+18,by-15,1,1,'#fff4e0');R(bx+22,by-15,1,1,'#fff4e0')}
+      [0,.45].forEach((h,k)=>{const s=t-h;if(t<0||s<0||s>=.55)return;const u=s/.55,e=1-(1-u)**2;g.globalAlpha=u<.5?1:1-(u-.5)/.5;['.##','.#.','.#.','##.','##.'].forEach((r,j)=>[...r].forEach((c,i)=>{if(c==='#')R(bx+21+k*3+i,by-17-Math.round(e*7)+j,1,1,'#ffd27a')}));g.globalAlpha=1})}}
 }
 // 校庭のウサギ。朝になったら寝る
 const rbs=[{x:-34,d:1,t:0,w:.6,c:'#fff4e0',k:'#d9c0d6'},{x:30,d:-1,t:0,w:1.4,c:'#d3a57a',k:'#a97b58'},{x:48,d:-1,t:0,w:2,c:'#c4bfd2',k:'#948da8'}];
@@ -744,7 +747,7 @@ const czB=prow(picon(t=>czDraw((x,y,w,h,c)=>{t.fillStyle=c;t.fillRect(x,y,w,h)},
 let shower=0;
 const itCost=i=>Math.ceil(i[2]*1.5**(S.cu[i[0]]||0)),itNo=i=>still()||S.ft||S.star<itCost(i)||i[0]==='fever'&&S.fv>0||i[0]==='shower'&&shower>0;
 const itR=ITM.map(i=>{const b=prow(picon(t=>t.drawImage(emo(i[3]),0,0)),i[1],i[4],' ','',false,false,()=>{
-  wake();if(!S.inf||itNo(i))return;S.star-=itCost(i);S.cu[i[0]]=(S.cu[i[0]]||0)+1;
+  wake();if(!S.inf)return;if(S.ft){toast('いちばん上です。');return}if(itNo(i))return;S.star-=itCost(i); /* 999階では、使いきりの品はどれも使えない */S.cu[i[0]]=(S.cu[i[0]]||0)+1;
   if(i[0]==='fever')fever(0);
   else if(i[0]==='shower'){shower=20;nextR=0;toast('絵文字が、たくさん流れてきます。');[1568,1319,1175,988].forEach((f,j)=>bp(f,.2,.04,'',j*.08))}
   else{S.iL+=3;infAdd(S.il+Math.log10(999));bp(392,.2,.05);bp(587,.2,.05,'',.1);bp(784,.3,.05,'',.2)}
@@ -820,7 +823,7 @@ function sil(k,draw,lights){ // draw()を別の絵にかき、影の色をかぶ
   g=bkC.getContext('2d');g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over';g.clearRect(0,0,LW,LH);draw();
   g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-atop';g.globalAlpha=.82*k;g.fillStyle='#1a1430';g.fillRect(0,0,LW,LH);g.globalAlpha=1;g.globalCompositeOperation='source-over';
   lights();g=gm;g.drawImage(bkC,0,0)}const eaLit=[];
-function eaGeo(){const ER=Math.max(160,Math.round(LW*.85));return{EX:cx-20,ER,EY:LH-112+ER}}
+function eaGeo(){const ER=Math.max(130,Math.round(LW*.7));return{EX:cx-20,ER,EY:LH-112+ER}} /* 2026-12-19 少し小さくして、丸みが見えるように(前は LW*.85) */
 function eaPaint(){ // 重いので、画面の大きさが変わったときだけ描いておく
   const key=LW+'x'+LH;if(key===eaKey)return;eaKey=key;const keep=g,{EX,EY,ER}=eaGeo(),sc=LW/188,rr=(()=>{let x=9;return()=>(x=x*16807%2147483647)/2147483647})();
   const mk=f=>{const c=document.createElement('canvas');c.width=LW;c.height=LH;g=c.getContext('2d');f();g=keep;return c};
@@ -833,11 +836,11 @@ function eaPaint(){ // 重いので、画面の大きさが変わったときだ
   const clouds=[];for(let i=0;i<Math.round(11*sc);i++){const x=EX+(rr()*2-1)*ER*.95,y=EY-ER+rr()*Math.min(ER,LH-(EY-ER)),n=1+Math.floor(rr()*3);for(let j=0;j<n;j++)clouds.push([x+(rr()-.5)*10,y+(rr()-.5)*3,2+rr()*5,1+rr()*1.6])}
   const cloud=(x,y)=>clouds.some(([a,b,w,h])=>((x-a)/w)**2+((y-b)/h)**2<1);
   const earth=mk(()=>{for(let y=Math.max(0,EY-ER);y<LH;y++){const w=Math.floor(Math.sqrt(Math.max(0,ER*ER-(y-EY)**2)));for(let x=Math.max(0,EX-w);x<=Math.min(LW-1,EX+w);x++){
-      const nx=(x-EX)/ER,ny=(y-EY)/ER,nz=Math.sqrt(Math.max(0,1-nx*nx-ny*ny)),lit=nx*.7+nz*.55-ny*.1-.05,L=land(x,y);
-      let c=lit>.15?(L?(lit>.6?'#7fbf6a':'#5f9f55'):(lit>.6?'#5f9fe0':'#3f78c4')):lit>-.05?(L?'#3a6a48':'#2a4f8f'):(L?'#18283a':'#101a38');
+      const nx=(x-EX)/ER,ny=(y-EY)/ER,nz=Math.sqrt(Math.max(0,1-nx*nx-ny*ny)),lit=nx*.7+nz*.55-ny*.1-.05+([[0,.5],[.75,.25]][y&1][x&1]-.375)*.14,L=land(x,y); /* 明るさの境目は、ドットを市松にまぜてやわらげる(くっきりした弧が、別の円に見えないように) */
+      let c=lit>.15?(L?(lit>.6?'#7fbf6a':'#5f9f55'):(lit>.6?'#5f9fe0':'#3f78c4')):lit>-.05?(L?'#3a6a48':'#2a4f8f'):(L?'#1f3248':'#17254c'); /* 夜の側は、空より少し明るく(縁が空にとけないように) */
       if(lit>.1&&cloud(x,y))c=lit>.5?'#f4f8ff':'#c8d4ee';R(x,y,1,1,c);
       if(L&&lit<=-.05&&rr()<.09)R(x,y,1,1,rr()<.3?'#fff0c9':'#ffd27a')}}
-    for(let a=Math.PI;a<Math.PI*2;a+=.002){const x=EX+Math.cos(a)*(ER+1),y=EY+Math.sin(a)*(ER+1);if(y>=LH)continue;const lt=Math.cos(a)*.95;if(lt>-.2)R(x,y,1,1,lt>.4?'#bfe4ff':'#7fa8e8')}
+    for(let a=Math.PI;a<Math.PI*2;a+=.002){const x=EX+Math.cos(a)*(ER+1),y=EY+Math.sin(a)*(ER+1);if(y>=LH)continue;const lt=Math.cos(a)*.95;R(x,y,1,1,lt>.4?'#bfe4ff':lt>-.2?'#7fa8e8':'#3c5590')} /* 大気のふちは、夜の側にもうすく引いて、円がひとつながりに見えるように */
     for(let a=-1.25;a<-.2;a+=.002){const x=EX+Math.cos(a)*(ER+1),y=EY+Math.sin(a)*(ER+1),t=(a+1.25)/1.05;g.globalAlpha=t*.9;R(x,y,1,2,'#ffe2a8');g.globalAlpha=t*.35;R(x,y-2,1,2,'#ffb070')}g.globalAlpha=1;
     const sx=LW-2,sy=EY-Math.sqrt(Math.max(0,ER*ER-(sx-EX)**2));glow(sx,sy-2,16,'#fff4d0',.9)});
   eaLit.length=0;for(let i=0;i<Math.round(40*sc);i++){const x=LW*(.05+rr()*.5);eaLit.push({x,y0:EY-Math.sqrt(Math.max(0,ER*ER-(x-EX)**2))+6+rr()*30,s:.2+rr()*.5,o:rr()})}
@@ -1031,7 +1034,7 @@ function infGrow(dt){
 // ゾロ目の階で30秒のフィーバー。伸びる速さ5倍（3けたは10倍）、ほしが降る
 const FEV=30,FEVX=5,FEVB=10,HVY=2;let asa=0,fin=0;const still=()=>asa>0||fin>0; // フィーバーの残り(S.fv)は保存して、読みこみ直しても続きから
 const zoro=n=>n>10&&n<999&&/^(\d)\1+$/.test(n); // 11〜99と、111〜888
-function fever(i){const ext=S.fv>0;if(!ext){S.fvN=0;S.fvF=Math.floor(S.il)}S.fv=FEV;S.fvX=i>99?FEVB:FEVX;nextF=.6;toast((i?'ゾロ目の'+i+'階　':'')+(i>99?'大':'')+(ext?'フィーバー延長！\nのこり時間が30秒に戻りました。伸びる速さ':'フィーバータイム！\n30秒間、伸びる速さ')+S.fvX+'倍。ほしも、どんどん降ってきます。');[523,659,784,1047,1319,1568].forEach((f,j)=>bp(f,.4,.06,'',j*.08));save()}
+function fever(i){if(S.ft){toast('いちばん上です。');return} /* 999階ではフィーバーしない(時間が進まないので終わらなくなる) */const ext=S.fv>0;if(!ext){S.fvN=0;S.fvF=Math.floor(S.il)}S.fv=FEV;S.fvX=i>99?FEVB:FEVX;nextF=.6;toast((i?'ゾロ目の'+i+'階　':'')+(i>99?'大':'')+(ext?'フィーバー延長！\nのこり時間が30秒に戻りました。伸びる速さ':'フィーバータイム！\n30秒間、伸びる速さ')+S.fvX+'倍。ほしも、どんどん降ってきます。');[523,659,784,1047,1319,1568].forEach((f,j)=>bp(f,.4,.06,'',j*.08));save()}
 // 777階から999階までのラストスパート。はじめの30秒は特大フィーバーで、そのあとも10〜15分で着くように伸びつづける
 const SPB=1,SPS=.2; // 1秒に何階ぶん多く伸びるか(はじめの30秒 / そのあと)
 let spT=0;
@@ -1068,7 +1071,7 @@ function finGo(){
 }
 // お礼の手紙。コレクションの「金色の日記」から、いつでも読みかえせる
 function letter(again){
-  S.lt=1;ask('ありがとう','999階まで来てくれて、本当にありがとうございます。\nここが、この校舎のいちばん上です。\n\nノートを1冊、となりの人にまわす。\nそれを何度もくり返したら、こんなに高くなりました。\n\n金色の日記を、机に置いておきます。\n\nおやすみなさい。\nつづきは、またあしたの日記で。',again?'日記をとじる':'おやすみなさい');save();
+  S.lt=1;ask('ありがとう','999階です。ここが、この世界の一番高い場所です。\n\nあなたの日記は空を抜け、月を超え、遠い宇宙のこんな場所までやってきました。\n\nここまで遊んでくれてありがとう。\nお礼に、金色の日記をプレゼントします。\n\nまた明日。',again?'日記をとじる':'とじる');save();
 }
 // 記録の控えをすすめる。コードを出すまでは、∞に着くたびに出る
 function backup(){
@@ -1200,7 +1203,7 @@ function infScene(dt){
   if(infC>=200){const b=Math.min(9,Math.floor(infC/100)),t=clamp((infC-b*100)/20,0,1);g.globalAlpha=.75;g.fillStyle=lerp(BAND[BORD[b-1]],BAND[BORD[b]],t);g.fillRect(0,0,LW,LH);g.globalAlpha=1}
   if(infC>12){for(const q of stars){const y=(q[1]*LH+infC*9)%LH;g.globalAlpha=clamp((infC-12)/20,0,1)*(.4+q[2]*.6);R(q[0]*LW,y,q[2]>.85?2:1,q[2]>.85?2:1,q[2]>.6?'#fff0c9':'#b9c8ff')}g.globalAlpha=1}
   if(infC>12)constel(1);
-  if(asa>0)asaSky();else if(fin>0){earthRise(1);finSky()}else{if(infC>=170)bandArt(dt);if(!(infC>=900&&upE()>.6))party(hs)}touchFx(dt);
+  if(asa>0)asaSky();else if(fin>0){earthRise(1);finSky()}else{const e9=infC>=900;if(e9&&upE()<=.6)party(hs);if(infC>=170)bandArt(dt);if(!e9)party(hs)} /* 900階からは、フィーバーの色やライトを地球と天の川の下に敷く(上にかぶせると、背景が消えて見えたため 2026-12-19) */touchFx(dt);
   // 通りすぎていく雲や星
   for(let n=Math.max(4,Math.floor(infC)-9);n<infC+8;n++){
     const y=Math.round(gy-78+(infC-n)*15),x=Math.round(hs(n)*LW);
@@ -1738,7 +1741,7 @@ function frame(now){
 }
 // はじめて開いた人(初期化した人も)
 const isNewbie=()=>!S.taps&&!S.g&&!S.life;
-function boot(){lt=S.t;infC=infN=infH=Math.floor(S.il);grow=-1;dawn=morn()&&!S.aur?1:0;buff={tap:0,all:0};fly=[];queue=[];drawHist();drawEmo();drawPt();muteUI();if(S.g>=10&&!S.xm){S.xm=1;dawn=1;toast('もう朝です。夜は、来ませんでした。\n校庭のツリーが、光っています。')}ui();checkSakura();checkAurora();if(!S.g&&!$('pt').hidden)document.querySelector('[data-t=shop]').click();if(S.g&&!Object.keys(S.sh).length)toast('花丸の購買部がひらいています。花丸が'+hana()+'個あります。');if(S.fn&&!S.lt)letter();if(isNewbie())ask('まわれ！交換日記','夜の校舎で、日記を次の人にまわすゲームです。\n\n日記をタップすると、ページがふえます。\nページで仲間や教室をふやすと、校舎に明かりが灯ります。\n\n24の明かりをぜんぶ灯して、朝をむかえましょう。','はじめる')}
+function boot(){lt=S.t;if(S.ft)S.fv=0; /* 999階でフィーバーが止まらなくなったセーブを直す */infC=infN=infH=Math.floor(S.il);grow=-1;dawn=morn()&&!S.aur?1:0;buff={tap:0,all:0};fly=[];queue=[];drawHist();drawEmo();drawPt();muteUI();if(S.g>=10&&!S.xm){S.xm=1;dawn=1;toast('もう朝です。夜は、来ませんでした。\n校庭のツリーが、光っています。')}ui();checkSakura();checkAurora();if(!S.g&&!$('pt').hidden)document.querySelector('[data-t=shop]').click();if(S.g&&!Object.keys(S.sh).length)toast('花丸の購買部がひらいています。花丸が'+hana()+'個あります。');if(S.fn&&!S.lt)letter();if(isNewbie())ask('まわれ！交換日記','夜の校舎で、日記を次の人にまわすゲームです。\n\n日記をタップすると、ページがふえます。\nページで仲間や教室をふやすと、校舎に明かりが灯ります。\n\n24の明かりをぜんぶ灯して、朝をむかえましょう。','はじめる')}
 document.addEventListener('visibilitychange',()=>{
   advance();if(document.hidden)save();if(!ac||S.mute)return;
   if(document.hidden){if(!S.bgp){music();ac.suspend().catch(()=>{})}}else wake();
