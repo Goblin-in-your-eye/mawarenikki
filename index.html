@@ -12,14 +12,14 @@
    PICTURE 大きなドット絵の校舎と一冊のノート
    COLOUR 葡萄色の夜、窓の蜜色、ノートの緑。昼夜テーマ共通の固定パレット
    TYPE DotGothic16
-   LAYOUT スマホは上に校舎・下に購買部、広い画面は左右 */
+   LAYOUT スマホは校舎を大きく、購買部などは下から引き出す。広い画面は左右 */
 :root{color-scheme:dark;--bg:#1d1738;--panel:#2a2150;--row:#382c66;--ink:#fff4e0;--soft:#c9bbe6;--honey:#ffd27a;--red:#e2506a}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--ink);font:16px/1.5 "DotGothic16","Hiragino Kaku Gothic ProN",monospace;-webkit-tap-highlight-color:transparent}
 button,textarea{font:inherit;color:inherit}
 button{cursor:pointer;touch-action:manipulation}
 button:focus-visible,canvas:focus-visible,textarea:focus-visible{outline:3px solid var(--honey);outline-offset:-3px}
-#app{height:100%;display:grid;grid-template-rows:56% minmax(0,1fr)}
+#app{position:relative;height:100%;overflow:hidden;--peek:62px}
 #scene{position:relative;overflow:hidden;background:#141233}
 #c{position:absolute;left:0;top:0;image-rendering:pixelated;touch-action:manipulation;user-select:none;-webkit-user-select:none;cursor:pointer}
 #hud{position:absolute;left:16px;top:10px;pointer-events:none;text-shadow:2px 2px 0 #141233,-2px 2px 0 #141233,2px -2px 0 #141233,-2px -2px 0 #141233}
@@ -29,12 +29,17 @@ button:focus-visible,canvas:focus-visible,textarea:focus-visible{outline:3px sol
 #tools button[hidden]{display:none}
 #mnu{position:relative;color:var(--honey)}
 #mnu.new::after{content:'';position:absolute;right:5px;top:5px;width:8px;height:8px;background:var(--red)}
+#how{position:absolute;right:12px;top:58px;width:44px;height:44px;border:0;background:#141233cc;padding:0;display:grid;place-items:center;color:var(--ink)}
+#how[hidden]{display:none}
 #way{position:absolute;right:12px;top:58px;width:256px;background:var(--ink);padding:10px 12px;z-index:3;display:grid;gap:8px}
 #way[hidden]{display:none}
 #way .go{margin:0;font-size:15px;min-height:48px;padding:6px 2px}
 #way .go.sub{background:#e4d8c8;color:#33204a;font-size:15px}
 #tools button{width:44px;height:44px;border:0;background:#141233cc;padding:0;display:grid;place-items:center}
-#buff{position:absolute;left:16px;top:68px;background:var(--honey);color:#33204a;padding:2px 10px;font-size:14px}
+#toast.dn{margin-top:30px} /* 札が2段になるときは、おしらせを1段下げる */
+#bfs{pointer-events:none;position:absolute;left:16px;right:16px;top:68px;display:flex;flex-wrap:wrap;gap:4px 6px}#gb{background:var(--panel);color:var(--honey);padding:2px 10px;font-size:14px}
+#buff{background:var(--honey);color:#33204a;padding:2px 10px;font-size:14px}
+#buff{transform-origin:0 50%}#buff.up{animation:bfup .3s cubic-bezier(.22,1,.36,1)}@keyframes bfup{0%{transform:scale(1.18)}100%{transform:none}} /* 増え方が上がった瞬間に、ぽんとふくらむ */
 #vol{position:absolute;right:12px;top:58px;width:256px;background:var(--ink);color:#33204a;padding:10px 12px;z-index:3;font-size:14px}
 #vol[hidden]{display:none}
 #vol p{display:grid;grid-template-columns:48px 40px minmax(0,1fr) 40px 20px;align-items:center;margin:0;min-height:44px}
@@ -48,6 +53,14 @@ button:focus-visible,canvas:focus-visible,textarea:focus-visible{outline:3px sol
 #buff.fv{background:var(--red);color:#fff}
 #panel{position:relative;z-index:1;display:flex;flex-direction:column;background:var(--panel)}
 #tick{flex:none;background:#141233;color:var(--soft);font-size:14px;line-height:1.4;min-height:44px;padding:4px 16px;display:flex;align-items:center}
+#tick span{flex:1}#tick.dy{padding:4px 6px 4px 12px;gap:10px;min-height:54px;font-size:13px;line-height:1.35}
+/* 冬の窓を開けるボタン。帯から浮かせて、下に厚みをつける。押すと、厚みのぶん沈む。足りないあいだは厚みをなくし、たまった分だけ下から色がのびる */
+#day{flex:none;width:54%;height:42px;margin-bottom:4px;border:0;padding:0 8px;display:flex;align-items:center;gap:8px;text-align:left;line-height:1.2;color:#fff;background:var(--red);box-shadow:inset 0 2px 0 #ff9db0,inset 0 -2px 0 #c43c56,0 4px 0 #7d2038,0 0 0 2px #0b0920,0 4px 0 2px #0b0920;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#day canvas{flex:none;width:28px;height:28px;image-rendering:pixelated}#day b{display:block;font-weight:400;font-size:15px;white-space:nowrap}#day small{display:block;font-size:13px;color:#ffe9a3;white-space:nowrap}
+#day:not(.no):active{transform:translateY(4px);box-shadow:inset 0 2px 0 #c43c56,0 0 0 2px #0b0920}
+#day.no{color:#c9bbe6;background:linear-gradient(90deg,#6d3560 var(--w,0%),#33285c var(--w,0%));box-shadow:0 0 0 2px #0b0920;transform:translateY(2px)}#day.no small{color:#c9bbe6}
+#day.pop{animation:pop .32s ease-out}@keyframes pop{0%{transform:translateY(3px)}45%{transform:translateY(-4px)}100%{transform:none}}
+@media(hover:hover){#day:not(.no):hover{background:#ee6a82}}
 nav{flex:none;display:flex}
 nav button{flex:1 1 auto;white-space:nowrap;min-height:46px;border:0;background:var(--panel);color:var(--soft);padding:0;font-size:15px}
 nav button[aria-selected=true]{background:var(--row);color:var(--ink);box-shadow:inset 0 4px 0 var(--honey)}
@@ -59,7 +72,7 @@ nav button[aria-selected=true]{background:var(--row);color:var(--ink);box-shadow
 .it canvas{width:48px;height:48px;background:#141233}
 .it small{display:block;font-size:13px;color:var(--soft);line-height:1.35}
 .it .pr{text-align:right;white-space:nowrap}
-.it.no{color:#a598c6}.it.no canvas{opacity:.55}.it.gray canvas{filter:grayscale(1);opacity:.45}
+.it.no{color:#a598c6}.it.no canvas{opacity:.55}.it.gray canvas{filter:grayscale(1);opacity:.45}.it.done{background:#262236;color:#a598c6}.it.done canvas{filter:grayscale(1);opacity:.5}.it.done small,#pt .it.done .pr,.it.done:not(.no) .pr{color:#a598c6}.it.done:not(.no):active{transform:none}
 .it:not(.no) .pr{color:var(--honey)}
 .it:not(.no):active,.go:active{transform:translateY(2px)}
 .go{display:block;width:100%;min-height:52px;border:0;background:var(--red);color:#fff;font-size:18px;margin:0 0 10px;padding:6px 12px}
@@ -86,8 +99,7 @@ nav button[aria-selected=true]{background:var(--row);color:var(--ink);box-shadow
 .rc{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 12px;padding:6px 0;border-bottom:2px dotted #5a4a91}
 textarea{width:100%;height:72px;background:#141233;border:2px solid #5a4a91;padding:8px;font-size:16px;resize:none;margin-bottom:8px}
 #toast{position:absolute;left:12px;right:12px;top:98px;background:var(--ink);color:#33204a;padding:3px 12px;font-size:13px;line-height:1.4;opacity:0;pointer-events:none;transition:opacity .3s;max-width:460px;margin:0 auto;white-space:pre-line}
-@media(max-height:720px) and (orientation:portrait){#app{grid-template-rows:62% minmax(0,1fr)}}
-@media(max-height:720px){#toast{top:66px}body:has(#buff:not([hidden])) #toast{top:96px}}
+@media(max-height:720px){#toast{top:66px}body:has(#bfs>:not([hidden])) #toast{top:96px}}
 #toast.on{opacity:1}.te{width:22px;height:22px;vertical-align:-5px;image-rendering:auto}#toast .te{width:20px;height:20px;vertical-align:-4px}
 #toast b{font-weight:400;color:#b02f4b}
 
@@ -103,30 +115,47 @@ textarea{width:100%;height:72px;background:#141233;border:2px solid #5a4a91;padd
 #modal .go:disabled{opacity:.4}
 #modal p{margin:0 0 18px;text-wrap:pretty;word-break:auto-phrase;white-space:pre-line}
 #modal .go.sub{background:#e4d8c8;color:#33204a;margin:0}
-@media(min-width:760px){#app{grid-template:minmax(0,1fr)/minmax(0,1fr) 340px}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+/* 引き出しパネル(せまい画面)。ふだんはタブの名前だけ見せて、下にしまう。位置は sheet() が transform で動かす */
+#head{flex:none;display:flex;flex-direction:column}
+#grab{display:none}
+@media(max-width:759.9px){
+#scene{position:absolute;left:0;right:0;top:0;bottom:var(--peek)}
+#panel{position:absolute;left:0;right:0;bottom:0;height:60%;transform:translateY(calc(100% - var(--peek)));box-shadow:0 -2px 0 #0b0920;will-change:transform}
+#panel.mv,#c.mv{transition:transform .3s cubic-bezier(.22,1,.36,1)}#panel.mv.out,#c.mv.out{transition-duration:.22s}
+#panel.shut .tab,#panel.shut #purse{visibility:hidden}
+#hud{z-index:0}#hud::before{content:'';position:absolute;z-index:-1;left:-16px;top:-10px;width:100vw;height:112px;background:linear-gradient(#141233e6 45%,#14123300);opacity:0;transition:opacity .25s}#app:has(#panel:not(.shut)) #hud::before{opacity:1} /* 開くと左上の数字が校舎に重なるので、うしろを暗くする */
+#head{touch-action:none;user-select:none;-webkit-user-select:none}
+#grab{display:grid;place-items:center;height:16px;border:0;padding:0;background:var(--panel);touch-action:none}#grab::before{content:'';width:44px;height:4px;background:#7a6ab0}
+#tick:not(.dy){order:3}
+nav button{touch-action:none}#panel.shut nav button{background:var(--panel);color:var(--ink);box-shadow:none}
+}
+nav button.dot{position:relative}nav button.dot::after{content:'';position:absolute;right:8px;top:6px;width:8px;height:8px;background:var(--red)}
+@media(min-width:760px){#app{display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr) 340px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
 <div id="app">
   <section id="scene">
-    <canvas id="c" tabindex="0" role="button" aria-label="ノートを次の人にまわす"></canvas>
+    <canvas id="c" tabindex="0" role="button" aria-label="日記を次の人にまわす"></canvas>
     <div id="hud"><b id="pg">0</b> <span id="pu">ページ</span><div><span id="rt">毎秒 0</span>・<span id="gr"></span></div></div>
     <div id="tools"><button id="mnu" aria-label="進級や夜の移動" aria-expanded="false" aria-controls="way" hidden><svg width="24" height="24" viewBox="0 0 12 12" fill="currentColor" fill-rule="evenodd" shape-rendering="crispEdges"><path d="M2 1h8v10h1v1H1v-1h1zM3 2v9h6V2zM7 6h1v2H7z"/></svg></button><button id="mute" aria-label="音の設定" aria-expanded="false" aria-controls="vol"><svg width="24" height="24" viewBox="0 0 12 12" fill="currentColor" shape-rendering="crispEdges"><path d="M1 4h2V3h1V2h1v8H4V9H3V8H1z"/><path id="w" d="M7 4h1v4H7zM9 2h1v8H9z"/></svg></button></div>
     <div id="vol" hidden><p role="group" aria-label="BGMの音量"><span>BGM</span><button id="vbm" aria-label="BGMを小さく">－</button><input type="range" id="vb" min="0" max="10" step="1" tabindex="-1" aria-hidden="true"><button id="vbp" aria-label="BGMを大きく">＋</button><output id="vbo"></output></p><p role="group" aria-label="効果音の音量"><span>効果音</span><button id="vsm" aria-label="効果音を小さく">－</button><input type="range" id="vs" min="0" max="10" step="1" tabindex="-1" aria-hidden="true"><button id="vsp" aria-label="効果音を大きく">＋</button><output id="vso"></output></p><div><button id="bgp" aria-pressed="false"></button><button id="vm"></button><button id="vx">とじる</button></div></div>
+    <button id="how" aria-label="終わらない夜の説明" hidden><svg width="24" height="24" viewBox="0 0 12 12" fill="currentColor" fill-rule="evenodd" shape-rendering="crispEdges"><path d="M3 1h7v10H3V9H2V8h1V6H2V5h1V3H2V2h1zM4 2v8h5V2zM5 4h3v1H5zM5 6h3v1H5z"/></svg></button>
     <div id="way" hidden></div>
-    <div id="buff" hidden></div>
+    <div id="bfs"><div id="gb" hidden></div><div id="buff" hidden></div></div>
     <div id="toast" role="status"></div>
   </section>
   <section id="panel">
-    <div id="tick"></div>
-    <nav role="tablist"><button role="tab" data-t="shop" aria-selected="true">購買部</button><button role="tab" data-t="hist" aria-selected="false">れきし</button><button role="tab" data-t="emoji" aria-selected="false">コレクション</button><button role="tab" data-t="rec" aria-selected="false">きろく</button><button role="tab" data-t="pt" id="ptb" aria-selected="false" hidden>花丸</button></nav>
+    <div id="head"><button id="grab" aria-label="購買部やきろくを開く" aria-expanded="false" aria-controls="panel"></button>
+    <div id="tick"><span id="tl"></span></div>
+    <nav role="tablist"><button role="tab" data-t="shop" aria-selected="true">購買部</button><button role="tab" data-t="hist" aria-selected="false">れきし</button><button role="tab" data-t="emoji" aria-selected="false">コレクション</button><button role="tab" data-t="rec" aria-selected="false">きろく</button><button role="tab" data-t="pt" id="ptb" aria-selected="false" hidden>花丸</button></nav></div>
     <div id="purse"></div>
     <div class="tab" id="shop"></div>
     <div class="tab" id="hist" hidden></div>
-    <div class="tab" id="emoji" hidden><h2 class="top">絵文字</h2><p class="note" id="emn"></p><div id="ems"></div><p class="note">絵文字の回数は、2026年12月11日の時点で集計したものです。</p><h2 id="czh" hidden></h2><div id="czs"></div><h2 id="ach0">ごほうび</h2><div id="ach"></div><p class="note">達成したごほうびは、進級してもなくなりません。</p></div>
+    <div class="tab" id="emoji" hidden><h2 class="top">絵文字図鑑</h2><p class="note" id="emn"></p><div id="ems"></div><p class="note">絵文字の回数は、2026年12月11日の時点で集計したものです。</p><h2 id="czh" hidden></h2><div id="czs"></div><h2 id="ach0">ごほうび</h2><div id="ach"></div><p class="note">達成したごほうびは、進級してもなくなりません。</p></div>
     <div class="tab" id="pt" hidden></div>
-    <div class="tab" id="rec" hidden><p id="stat"></p><button class="go" id="card">スコアを共有する</button><h2>進級までの時間</h2><p id="now"></p><div id="recs"></div><p class="note">画面を開いていた時間だけを数えます。</p><p class="note">記録はこの端末にだけ残ります。ほかの端末に移すときは、引き継ぎコードを使います。</p><button class="go sub" id="exp">コードを出す</button><button class="go sub" id="imp">コードを読みこむ</button><button class="go sub" id="wipe">初期化する</button><h2>クレジット</h2><div id="thx"><img id="thxI" alt="見ました" width="36" height="36"><div><p class="tt">「見ました(:read:)」　作: ほーすさん</p><p>2022年4月27日から、4000回近く使われた絵文字です。このサーバーの歴史に、大事な1ページを刻んでくれました。</p><p>ありがとうございます。</p></div></div><p class="note">絵文字の絵：Noto Emoji（Google）　SIL Open Font License 1.1 / Apache License 2.0</p><p class="note" id="ver">まわれ！交換日記</p></div>
+    <div class="tab" id="rec" hidden><p id="stat"></p><button class="go" id="card">スコアを共有する</button><h2>進級までの時間</h2><p id="now"></p><div id="recs"></div><p class="note">画面を開いていた時間だけを数えます。</p><p class="note">記録はこの端末にだけ残ります。ほかの端末に移すときは、引き継ぎコードを使います。</p><button class="go sub" id="exp">コードを出す</button><button class="go sub" id="imp">コードを読みこむ</button><button class="go sub" id="wipe">初期化する</button><h2>クレジット</h2><div id="thx"><img id="thxI" alt="見ました" width="36" height="36"><div><p class="tt">「見ました(:read:)」　作：ほーすさん</p><p>2022年4月27日から、4,000回近く使われた絵文字です。このサーバーの歴史に、大事な1ページを刻んでくれました。</p><p>ありがとうございます。</p></div></div><p class="note">絵文字の絵：Noto Emoji（Google）　SIL Open Font License 1.1 / Apache License 2.0</p><p class="note" id="ver">まわれ！交換日記</p></div>
   </section>
 </div>
 <div id="modal" hidden><div role="dialog" aria-modal="true" aria-labelledby="mt"><h2 id="mt"></h2><p id="mp"></p><textarea id="mc" aria-label="引き継ぎコード" hidden></textarea><img id="mi" alt="スコア画面" hidden><button class="go" id="m1"></button><button class="go sub" id="m2"></button></div></div>
@@ -145,7 +174,7 @@ const ITEMS=[
  ['club','部活動',2400,20,1.15,5,'部室が灯る'],
  ['lib','図書室',35000,140,1.15,4,'大窓が灯る'],
  ['adv','アドベント',560000,1000,1.15,4,'ツリーが灯る'],
- ['obs','天文台',6500000,8000,1.6,3,'屋根がひらく']];
+ ['obs','天文台',6500000,8000,1.6,3,'屋根が開く']];
 const LIT={class:['一年一組','一年二組','一年三組','一年四組','一年五組','二年一組','二年二組','二年三組'],club:['美術部','吹奏楽部','家庭科部','文芸部','帰宅部'],lib:['図書室の窓','図書室の窓','図書室の窓','図書室の窓'],adv:['ツリーの明かり','ツリーの明かり','ツリーの明かり','ツリーの星'],obs:['天文台の窓','天文台のドーム','望遠鏡']};
 const TOTAL=24;
 // 集計した記録(2026-12-11時点)。[開く条件, いつ, 本文]。条件: 数=通算ページ、't数'=通算タップ(日記の回数と連動)、'g数'=学年(S.g、1で二年生)、dawn/inf/fin
@@ -156,12 +185,12 @@ const HIST=[
  [40000,'2021年4月30日の夜','日記が始まりました。'],
  ['g1','2021年5月3日 深夜1時','なぜかこの時間に、美術部、吹奏楽部、家庭科部、文芸部が発足。'],
  ['g1','同じ夜の2時23分','帰宅部ができました。いちばん帰りの遅い部です。'],
- ['g1','2021年5月8日','二年生のクラスが3つできました。開校から、まだ10日です。一年生は何も終えていません。'],
+ ['g1','2021年5月8日','二年生のクラスが3つできました。開校から、まだ10日です。一年生はなにも終えていません。'],
  ['t2900','現実に追いつきました','これまでに書かれた日記は、約2,900回。5年と7か月ぶんを、いま追い抜きました。'],
  [13000,'読んだよ','日記に届いたリアクションは、約13,000回。1位は「:read:」の3,767回です。'],
  [22001,'リアクション、ぜんぶで','22,001回。743種類の絵文字が使われました。'],
  [400000,'話し合いの1位','👍の4,932回。この学校は、だいたい親指で進んでいます。'],
- ['g3','2021年から2022年','263日連続で、だれかが日記を書いていました。1日だけ休んで、また53日つづきました。'],
+ ['g3','2021年から2022年','263日連続で、だれかが日記を書いていました。1日だけ休んで、また53日続きました。'],
  ['g4','2022年5月20日','1つのおしらせに、🎊が31回。いちばん多く押されたリアクションです。'],
  ['g5','2023年の冬','アドベント交換日記が始まりました。今年で4回目。クラスをまたいで、53回の日記が届いています。'],
  [20000000,'夜の学校','いちばん書かれるのは23時台。半分近くが、21時から深夜1時までに集まっています。'],
@@ -170,7 +199,7 @@ const HIST=[
  ['g9','朝','5時から8時までは、ほとんど無人です。寝ています。'],
  ['dawn','2026年12月11日','おためしクラスが始まりました。ここから先は、まだ白紙です。続きは、たぶん夜中に書かれます。'],
  ['inf','∞階の朝','いちばん高い窓から、朝日が見えました。だれも起きていないので、代わりにウサギが日記に書きました。「はれ」。'],
- ['fin','999階','いちばん上の部屋には、机がひとつと、開いたままの日記がありました。最後の行に「ありがとう」と書いてあります。つづきのページは、まだ白紙です。'],
+ ['fin','999階','いちばん上の部屋には、机がひとつと、開いたままの日記がありました。最後の行に「ありがとう」と書いてあります。続きのページは、まだ白紙です。'],
  ['t1000','2021年の冬','日記が1,000回になりました。'],
  ['t2000','2022年から2023年の冬','日記が2,000回になりました。'],
  [150000,'2021年4月30日 20時18分','いちばん最初の日記は、一年二組でした。'],
@@ -197,10 +226,10 @@ const PTS=3, KEEP=.01, KEEPM=50; // 残した花丸は、50個(+50%)まで数え
  // 1回の進級でもらえる花丸 / 残した花丸1個あたりの増え方
 const GOODS=[
  ['bulk','まとめ買い',2,1,'📦','購買部に「×10」のボタンが増える'],
- ['luck','はじめましての縁',3,1,'🍀','まだない絵文字が3倍 出やすい'],
+ ['luck','はじめましての縁',3,1,'🍀','まだない絵文字が3倍出やすい'],
  ['key','教室のかぎ',4,1,'🔑','進級したとき、クラス3つから始まる'],
  ['moon','まんまるの月',3,1,'🌕','月のボーナスが2倍になる'],
- ['road','夜空の通り道',4,1,'🌠','絵文字が約2倍 よく流れる'],
+ ['road','夜空の通り道',4,1,'🌠','絵文字が約2倍よく流れる'],
  ['bunny','ウサギのともだち',2,2,'🐇','校庭のウサギが1匹増える'],
  ['catch','見はりウサギ',8,1,'👀','流れる絵文字を、飛びついて取ってくれる（朝は寝ています）'],
  // 7つ目が1のものは、冬の校舎に行くと並ぶ
@@ -218,8 +247,8 @@ const DAYS=[['class',0],['lib',2],['club',0],['class',5],['adv',1],['club',2],['
 const DAYNO={};DAYS.forEach(([k,i],j)=>DAYNO[k+i]=j+1);
 // [贈りもの, 数, 日記]  p=ページ(分) i=設備3個 c=コーヒー o=おにぎり h=花丸(進級のときに届く)。日記はすべて創作
 const GIFTS=[
- ['p',3,'窓に番号がついていました。だれがつけたのか、だれも知りません。1番は、すこし曲がっています。'],
- ['i','fairy','図書室の窓をあけたら、しおりが飛んでいきました。よく見たら妖精さんでした。'],
+ ['p',3,'窓に番号がついていました。だれがつけたのか、だれも知りません。1番は、少し曲がっています。'],
+ ['i','fairy','図書室の窓を開けたら、しおりが飛んでいきました。よく見たら妖精さんでした。'],
  ['o',1,'美術部が雪を描いています。白い紙に、白い絵の具です。完成しているのかは、わかりません。'],
  ['i','class','教室に入ったら、机がひとつ増えていました。だれも座らないので、みかんを置きました。'],
  ['p',4,'ツリーの飾りに、靴下が片方だけありました。もう片方は、ぼくがはいています。'],
@@ -237,43 +266,66 @@ const GIFTS=[
  ['i','club','天文台の屋根から、つららをもらいました。だいじにポケットへ入れました。ぬれました。'],
  ['h',1,'帰宅部が、雪なので帰れないと言っています。晴れの日も帰っていません。'],
  ['o',1,'先生が、プレゼントはよい子のところに来ると言いました。みんな少しだけ姿勢がよくなりました。'],
- ['p',6,'図書室の本のあいだに、押し花がありました。夏のにおいがしました。そっと閉じました。'],
+ ['p',6,'図書室の本のあいだに、押し花がありました。夏の匂いがしました。そっととじました。'],
  ['i','lib','ツリーがまた少し大きくなりました。測った人も大きくなったので、たしかではありません。'],
  ['c',1,'靴下をつるす場所を探しています。校舎には、えんとつがありません。窓ならあります。'],
  ['p',8,'望遠鏡で、そりを見つけました。みんなで手を振りました。すぐに雲にかくれました。'],
- ['h',3,'さいごの窓です。あけたら、この日記が入っていました。今日まで書いてくれた人たちの字で、いっぱいでした。']];
+ ['h',3,'さいごの窓です。開けたら、この日記が入っていました。今日まで書いてくれた人たちの字で、いっぱいでした。']];
 // 使うと消えるもの [id, 名前, 花丸, 絵, 説明, 秒]
 const USE=[['bt','夜ふかしのコーヒー',1,'☕','60秒間、ぜんぶ5倍',60],['bo','差し入れのおにぎり',1,'🍙','30秒間、タップ10倍',30]];
 // 日記の色 [id, 名前, 花丸, 表紙, 明るい, 暗い]
+// 花丸の店の曲。[id, 名前, 花丸, 冬の校舎なら1, 説明]。もちものではないので、集めるごほうびと、終わらない夜の入口の条件には入れない
+const TUNE=[['m_night','ひみつの夜ふかし',3,0,'こっそり校舎を探検する、わくわくする夜'],['m_winter','イブの夜の準備',5,1,'みんなで飾りつけをする、うきうきした夜']];
+// 校舎で流せる曲。[録音の名前, 曲名, 色, 持っているか]。いつもの校舎(tn)と冬の校舎(tw)で別々に選ぶ。0=その校舎のはじめの曲、1〜4=この並びの曲
+const TUNES=[['night','消灯後の廊下','#ffd27a',()=>1],['nightx','ひみつの夜ふかし','#8ff0c8',()=>has('m_night')],['winter','ストーブのついた教室','#b9d8ff',()=>S.xm>2],['winterx','イブの夜の準備','#ff9aa8',()=>has('m_winter')]],tuneOf=w=>{const k=w?S.tw:S.tn;return k&&TUNES[k-1][3]()?k-1:w?2:0};
 const COLS=[['rainbow','にじ色',0,'#b98fe8','#ffc9d6','#6a5aa8'],['green','いつもの緑',0,'#2f8b4d','#51b36b','#1f6438'],['red','りんごの紅',1,'#d9465f','#ff8596','#97284a'],['pink','さくらの桃',1,'#ea83a4','#ffc0d0','#b04f74'],['yellow','たまごの黄',1,'#dca024','#ffd566','#946410'],['blue','あさがおの青',1,'#3565b5','#6a9be0','#21427e'],['black','こくばんの墨',1,'#3b3648','#6a6480','#1e1b2a'],['night','ほしぞら',2,'#2a2a72','#5b57b8','#15153f'],['snow','ゆきの白',1,'#d5deee','#ffffff','#93a6cb',1],['xmas','クリスマス',2,'#bd3549','#46a468','#7c1f33',1],['gold','きんいろ',0,'#dba63a','#ffe9a3','#8a6420']];
 // タップの音 [id, 名前, 花丸, 絵]
 const SNDS=[['poko','ぽこぽこ',0,'🎵'],['pencil','えんぴつ',1,'✏️'],['bell','ベル',0,'🔔']];
-const LINES=['帰宅部ですが、まだ帰っていません。','書くことがないので、書くことがないと書きます。','ノートの角が、少しだけ丸くなりました。','消しゴムが旅に出ました。探さないでください。','月がパンに見えたので、早めに寝ます。','前の人の字が眠そうです。','給食の夢を見ました。おかわりの前に起きました。','廊下を走る妖精さんを注意しました。本人は飛んでいました。','23時です。この学校では、昼間です。','図書室の本棚に、図書室の日記がありました。','天文台から、どこかの家の晩ごはんが見えました。カレーでした。','急ぎません。白紙もまた、頁です。','美術部が夜を描いています。黒い絵の具が足りません。','家庭科部から、なにかのいい匂いがします。正体は不明です。','下駄箱に手紙がありました。下駄箱からでした。','音楽室のピアノが調律されました。だれも頼んでいません。','本日の主役はあなたです。脇役もあなたです。','校庭の石に名前をつけました。明日には忘れます。','チャイムが鳴りませんでした。チャイムも寝ています。','読んだよ。'];
+const LINES=['帰宅部ですが、まだ帰っていません。','書くことがないので、書くことがないと書きます。','日記の角が、少しだけ丸くなりました。','消しゴムが旅に出ました。探さないでください。','月がパンに見えたので、早めに寝ます。','前の人の字が眠そうです。','給食の夢を見ました。おかわりの前に起きました。','廊下を走る妖精さんを注意しました。本人は飛んでいました。','23時です。この学校では、昼間です。','図書室の本棚に、図書室の日記がありました。','天文台から、どこかの家の晩ごはんが見えました。カレーでした。','急ぎません。白紙もまた、頁です。','美術部が夜を描いています。黒い絵の具が足りません。','家庭科部から、なにかのいい匂いがします。正体は不明です。','下駄箱に手紙がありました。下駄箱からでした。','音楽室のピアノが調律されました。だれも頼んでいません。','本日の主役はあなたです。脇役もあなたです。','校庭の石に名前をつけました。明日には忘れます。','チャイムが鳴りませんでした。チャイムも寝ています。','読んだよ。'];
 
-// 終わらない夜の店 [id, 名前, 段ごとの値段(ほし), 絵, 説明]
+// 終わらない夜の店 [id, 名前, 段ごとの値段(ほし), 絵, 説明, つぎの1個でどれだけ増えるか, ぜんぶ買ったあとの合計]
+// 効率の3つは、効く所を分ける(時計=ぴったり 回し=1周 肥料=ぜんぶ)。説明の%は、いつも本当の式から出す(2026-12-22 ユーザーと決定)
+const hitUp=c=>1+.25*c; // 「ぴったり！」で縮む時間の倍率。時計1段ごとに+25%
+const ishTxt=(i,c)=>{if(!i[5])return typeof i[4]==='function'?i[4](c):i[4];const m=i[6],k=c<m?i[5](c):Array.from({length:m},(_,j)=>i[5](j)).reduce((a,b)=>a*b,1);return i[4]+(c<m?' +':' ぜんぶで+')+Math.round((k-1)*100)+'%'}; // ぜんぶ買ったら、合計を出す
 const ISH=[
- ['watch','せっかちな時計',[6,12,18,24,30],'⏱️','つぎに増えるまでの時間が、2秒短くなる'],
- ['turn','まわし上手',[8,15,23],'📖','一周で縮む時間が、1秒増える'],
- ['grow','のびのび肥料',[9,18,27,36,45,54],'🌱','1回の増え方が大きくなり、早く生える（2倍→2.5倍→3倍…）'],
- ['meteor','流れ星の通り道',[15],'🌠','この夜だけ、絵文字も落ちてくるほしも約2倍'],
- ['jump','ロケットの階段',[12,24,36],'🚀','次の夜を、10階高いところから始める'],
+ ['watch','せっかちな時計',[6,12,18,24,30],'⏱️','「ぴったり！」の効き目',c=>hitUp(c+1)/hitUp(c),5],
+ ['turn','まわし上手',[8,15,23],'📖','日記1周の効き目',c=>(3+c)/(2+c),3],
+ ['grow','のびのび肥料',[9,18,27,36,45,54],'🌱','校舎ののびる速さ',c=>Math.log(2.5+.5*c)/Math.log(2+.5*c),6],
+ ['meteor','流れ星の通り道',[15],'🌠','絵文字とほしが、2倍やってくる'],
+ ['jump','ロケットの階段',[12,24,36],'🚀',c=>'次の夜、'+10*Math.min(3,c+1)+'階から始まる'],
  ['suit','ウサギの宇宙服',[9],'👨‍🚀','屋上のウサギが、ヘルメットをかぶる'],
  ['kotatsu','屋上のこたつ',[9],'🍊','屋上に、こたつとみかんを置く'],
  ['whale','夜空のくじら',[18],'🐋','ときどき、くじらが空を泳ぐ']];
 // 星座 [名前, ほし, 空での位置(x割合, y), 点, 点をつなぐ線]
 const CZ=[
- ['ノート座',5,.54,16,[[1,1],[14,1],[14,11],[1,11],[4,1],[4,11]],'01 12 23 30 45'],
+ ['日記座',5,.54,16,[[1,1],[14,1],[14,11],[1,11],[4,1],[4,11]],'01 12 23 30 45'],
  ['えんぴつ座',6,.70,20,[[1,11],[4,8],[13,1],[15,3],[5,11]],'01 12 23 34 40'],
  ['ウサギ座',8,.24,58,[[3,0],[4,6],[8,0],[8,6],[12,8],[11,12],[3,12],[2,8]],'01 23 13 34 45 56 67 71'],
  ['チャイム座',10,.58,42,[[8,0],[4,4],[2,10],[14,10],[12,4],[8,12]],'01 12 23 34 40'],
  ['雪だるま座',12,.08,60,[[8,0],[5,3],[8,6],[11,3],[3,9],[8,12],[13,9]],'01 12 23 30 24 45 56 62'],
  ['自転車座',15,.73,46,[[3,6],[0,9],[3,12],[6,9],[13,6],[10,9],[13,12],[16,9],[6,3],[12,2]],'01 12 23 30 45 56 67 74 38 89 95'],
- ['湯のみ座',18,.40,56,[[2,3],[11,3],[10,12],[3,12],[14,5],[13,9]],'01 12 23 30 14 45 52'],
+ ['湯のみ座',18,.40,56,[[3,1],[12,1],[12,9],[10,13],[5,13],[3,9]],'01 12 23 34 45 50 25'],
  ['流れ星座',22,.91,40,[[0,0],[5,4],[10,8],[13,5],[15,9],[12,12],[9,11]],'01 12 23 34 45 56 62'],
  ['こたつ座',26,.07,88,[[0,4],[16,4],[14,12],[2,12],[8,1]],'01 12 23 30'],
  ['くじら座',30,.26,86,[[0,3],[3,6],[0,9],[8,3],[15,5],[15,9],[6,11],[12,0]],'01 12 13 34 45 56 61'],
  ['土星座',35,.76,82,[[8,2],[4,6],[8,10],[12,6],[0,9],[16,3]],'01 12 23 30 45'],
  ['∞座',40,.94,84,[[0,6],[4,2],[8,6],[12,10],[16,6],[12,2],[4,10]],'01 12 23 34 45 52 26 60']];
+// 星座に重ねる、うすい絵。場所は星座と同じ目もり(x -1〜16、y -2〜15)
+const czLn=(q,x,y,X,Y,w,c)=>{const n=Math.max(Math.abs(X-x),Math.abs(Y-y));for(let i=0;i<=n;i++)q(Math.round(x+(X-x)*i/n),Math.round(y+(Y-y)*i/n),w,w,c)},czO=(q,x,y,r,c,h=0)=>{for(let j=-r;j<=r;j++)for(let i=-r;i<=r;i++){const d=i*i+j*j;if(d<=r*r+r*.8&&d>=h*h)q(x+i,y+j,1,1,c)}};
+const CZA=[
+ q=>{q(1,1,14,11,'#5fb07f');q(1,1,3,11,'#2f7a4f');q(6,3,7,4,'#fff4e0');q(7,4,5,1,'#7a6aa0');for(let y=2;y<12;y+=3)q(0,y,2,1,'#e8e8f4')},
+ q=>{czLn(q,4,8,12,1,4,'#ffc94a');czLn(q,5,10,13,3,1,'#e09a2a');q(12,0,4,4,'#f08aa0');q(3,8,3,3,'#f3d9b0');q(2,9,2,2,'#f3d9b0');q(1,11,1,1,'#4a4468')},
+ q=>{q(2,-1,3,7,'#ffffff');q(7,-1,3,7,'#ffffff');q(3,0,1,5,'#ff9ab0');q(8,0,1,5,'#ff9ab0');q(2,5,9,8,'#ffffff');q(1,6,11,6,'#ffffff');q(3,8,2,2,'#33204a');q(8,8,2,2,'#33204a');q(6,10,1,1,'#ff7a95');q(2,10,1,1,'#ffb8c8');q(10,10,1,1,'#ffb8c8')},
+ q=>{q(7,-1,3,2,'#ffd27a');q(5,1,7,3,'#ffd27a');q(4,3,9,5,'#ffd27a');q(3,7,11,2,'#ffd27a');q(1,9,15,2,'#f0a83a');q(6,2,1,6,'#fff4c8');q(7,11,3,2,'#c97a3a')},
+ q=>{czO(q,8,9,4,'#ffffff');czO(q,8,3,3,'#ffffff');q(5,-1,7,1,'#e0566e');q(6,-2,5,1,'#e0566e');q(5,6,7,1,'#e0566e');q(10,7,1,3,'#e0566e');q(7,2,1,1,'#33204a');q(9,2,1,1,'#33204a');q(8,4,2,1,'#f0953a');q(8,9,1,1,'#33204a');q(8,11,1,1,'#33204a')},
+ q=>{czO(q,3,9,3,'#e8ecff',2.5);czO(q,13,9,3,'#e8ecff',2.5);for(const[a,b,c,d]of[[3,9,6,5],[6,5,12,5],[6,5,8,9],[8,9,3,9],[8,9,12,5],[12,2,13,9]])czLn(q,a,b,c,d,1,'#ff7a95');q(4,3,4,1,'#f0b070');q(6,4,1,1,'#f0b070');q(10,2,3,1,'#f0b070')},
+ q=>{q(4,1,8,1,'#a8cc5a');q(3,2,10,8,'#5fb08a');q(3,2,1,8,'#8fd8b4');q(12,2,1,8,'#3f8060');q(4,10,8,2,'#d09a64');q(4,10,1,1,'#5fb08a');q(7,10,1,1,'#5fb08a');q(10,10,1,1,'#5fb08a');q(5,12,6,2,'#e8b880');q(5,4,3,1,'#f4fff0');q(6,3,1,3,'#f4fff0');q(9,7,3,1,'#f4fff0');q(10,6,1,3,'#f4fff0');q(6,-2,1,2,'#ffffff');q(9,-1,1,2,'#ffffff')}, // 500階の湯のみと同じ形
+ q=>{czLn(q,0,0,8,6,1,'#9fd0ff');czLn(q,3,0,9,5,1,'#ffb8d8');czLn(q,0,3,7,8,1,'#c8f0c0');q(12,4,1,2,'#ffdf6a');q(11,6,3,1,'#ffdf6a');q(8,7,9,2,'#ffdf6a');q(9,9,7,1,'#ffdf6a');q(10,10,5,1,'#ffdf6a');q(9,11,3,1,'#ffdf6a');q(13,11,3,1,'#ffdf6a');q(9,12,1,1,'#ffdf6a');q(15,12,1,1,'#ffdf6a')},
+ q=>{q(1,6,15,4,'#e0566e');q(0,9,17,3,'#e0566e');q(3,7,2,2,'#ffc0cc');q(8,8,2,2,'#ffc0cc');q(12,7,2,2,'#ffc0cc');q(0,4,17,2,'#b07850');q(7,1,4,3,'#ffa040');q(8,0,1,1,'#6fc070')},
+ q=>{q(6,3,8,8,'#7fa8f0');q(4,5,12,5,'#7fa8f0');q(3,6,3,2,'#7fa8f0');q(0,3,2,2,'#7fa8f0');q(1,4,2,3,'#7fa8f0');q(0,8,2,2,'#7fa8f0');q(1,7,2,2,'#7fa8f0');q(6,9,9,2,'#f0f4ff');q(13,6,1,1,'#1a1434');q(11,0,1,3,'#d8ecff');q(9,-1,2,1,'#d8ecff');q(12,-1,2,1,'#d8ecff')},
+ q=>{czO(q,8,6,4,'#f0c080');q(5,4,6,1,'#d09a5a');q(5,8,7,1,'#d09a5a');czLn(q,0,9,4,8,1,'#fff0c9');czLn(q,4,8,12,5,1,'#fff0c9');czLn(q,12,5,16,3,1,'#fff0c9');q(0,10,3,1,'#fff0c9');q(14,2,3,1,'#fff0c9')},
+ q=>{const P=[[0,6],[4,2],[8,6],[12,10],[15,6],[12,2],[8,6],[4,10],[0,6]],C=['#ff8fa8','#ffb870','#ffe27a','#8fe0a0','#7fd0ff','#a8a0ff','#e09aff','#ff9ad0'];for(let i=0;i<8;i++)czLn(q,...P[i],...P[i+1],2,C[i])}],CZC=[];
+function czArt(i){if(CZC[i])return CZC[i];const c=document.createElement('canvas');c.width=c.height=18;const t=c.getContext('2d');CZA[i]((x,y,w,h,k)=>{t.fillStyle=k;t.fillRect(x+1,y+2,w,h)});return CZC[i]=c}
 function czDraw(q,[,,,,pts,ln],x,y,tw){ // q(x,y,w,h,色)
   for(const k of ln.split(' ')){const[a,b]=pts[+k[0]],[c,d]=pts[+k[1]],n=Math.max(Math.abs(c-a),Math.abs(d-b));for(let i=2;i<n-1;i++)q(Math.round(x+a+(c-a)*i/n),Math.round(y+b+(d-b)*i/n),1,1,'#7d86c9')}
   pts.forEach(([a,b],i)=>q(x+a,y+b,1,1,tw&&Math.sin(tw*2+i*2.3)>.75?'#8f8ad8':'#fff3c4'));
@@ -281,13 +333,13 @@ function czDraw(q,[,,,,pts,ln],x,y,tw){ // q(x,y,w,h,色)
 // 終わらない夜の使いきり [id, 名前, はじめの値段, 絵, 説明]。使うたびに1.5倍、つぎの夜で戻る
 const ITM=[
  ['fever','フィーバー券',15,'🎫','いますぐ30秒のフィーバータイム'],
- ['shower','ながれ星のシャワー',6,'🌠','20秒間、絵文字がどんどん流れる'],
- ['sprout','にょきにょき券',8,'🎋','その場で3階のびる（増え方もいっしょに増える）']];
+ ['shower','流れ星のシャワー',6,'🌠','20秒間、絵文字がどんどん流れる'],
+ ['sprout','にょきにょき券',8,'🎋','いますぐ、3階のびる']];
 // ごほうび(一度もらえば周回してもなくならない) [id, 名前, 増え方, 進みぐあい, 全部の数, 知る前は隠すか]
 const ACH=[
  ['emo','絵文字のアルバム',.1,()=>EMO.filter(e=>S.em[e[0]]).length,()=>EMO.length,0,'絵文字をぜんぶ集める'],
- ['shop','大きな花丸',.2,()=>goodsAll()-goodsLeft(),()=>goodsAll(),0,'花丸の店をぜんぶそろえる'],
- ['night','金の三日月',.1,()=>ISH.reduce((a,i)=>a+sv(i[0]),0),()=>ISH.reduce((a,i)=>a+i[2].length,0),()=>!S.ix,'終わらない夜の店をそろえる'],
+ ['shop','大きな花丸',.2,()=>goodsAll()-goodsLeft(),()=>goodsAll(),0,'花丸のお店のもちものを、ぜんぶそろえる'],
+ ['night','金の三日月',.1,()=>ISH.reduce((a,i)=>a+sv(i[0]),0),()=>ISH.reduce((a,i)=>a+i[2].length,0),()=>!S.ix,'終わらない夜のお店をそろえる'],
  ['all','金の旗',.3,()=>ITEMS.filter(i=>N(i[0])>=100).length,()=>ITEMS.length,0,'どの設備も100個にする'],
  ['fin','金色の日記',.3,()=>S.fn?999:Math.min(998,S.ix),()=>999,()=>!S.inm,'終わらない夜の999階に着く']];
 // ごほうびの絵(18×18)。[x,y,幅,高さ,色]
@@ -300,9 +352,9 @@ const ART={
  star:[[8,1,2,15,'#ffd27a'],[7,3,4,10,'#ffd27a'],[2,6,14,2,'#ffd27a'],[4,8,10,2,'#ffd27a'],[5,10,8,3,'#ffd27a'],[4,13,3,3,'#ffd27a'],[11,13,3,3,'#ffd27a'],[8,13,2,3,'#141233'],[7,8,1,2,'#4a2838'],[10,8,1,2,'#4a2838']]};
 const STARK=.001,STARM=500; // 持っているほし1個あたりの増え方と、数える上限
 const starUp=()=>STARK*Math.min(STARM,S.star),achUp=()=>ACH.reduce((a,x)=>a+(S.ac[x[0]]?x[2]:0),0);
-const goodsAll=()=>GOODS.length+COLS.filter(i=>!['green','rainbow','gold'].includes(i[0])).length+1;
+const goodsAll=()=>GOODS.length; // 数えるのは「もちもの」だけ。日記の色・タップの音・曲は、好みで選ぶものなので数えない(2026-12-22)
 function checkAch(){if(still())return; // 静かな場面のあいだは待つ
-  for(const x of ACH)if(!S.ac[x[0]]&&x[3]()>=x[4]()){S.ac[x[0]]=1;toast('ごほうび「'+x[1]+'」\n増え方が、ずっと +'+Math.round(x[2]*100)+'%になります。'+(x[0]==='all'?'時計塔に、金の旗が立ちました。\n校庭に、金色のうさぎがやってきました。':x[0]==='fin'?'\n校庭に、宇宙柄のうさぎがやってきました。':''));[523,659,784,1047].forEach((f,j)=>bp(f,1,.045,'',j*.12));save();if(ACH.every(q=>S.ac[q[0]]))setTimeout(()=>ask('コンプリート！','おめでとうございます！\nごほうび、コンプリートです。\n\nここまで遊んでくれてありがとう！\nぜひみんなにスコアを共有してみてね！\n\nあなたの遊んだ証はいつまでもここにあります。\n好きな時にまた来てね。','とじる','',null,null,1),2400)}} // 最後のごほうびのときだけ。「とじる」でしか閉じない
+  for(const x of ACH)if(!S.ac[x[0]]&&x[3]()>=x[4]()){S.ac[x[0]]=1;toast('ごほうび「'+x[1]+'」\n増え方が、ずっと +'+Math.round(x[2]*100)+'%になります。'+(x[0]==='all'?'時計台に、金の旗が立ちました。\n校庭に、金色のウサギがやってきました。':x[0]==='fin'?'\n校庭に、宇宙柄のウサギがやってきました。':''));[523,659,784,1047].forEach((f,j)=>bp(f,1,.045,'',j*.12));save();if(ACH.every(q=>S.ac[q[0]]))setTimeout(()=>ask('コンプリート！','おめでとうございます！\nごほうび、コンプリートです。\n\nここまで遊んでくれてありがとう！\nぜひみんなにスコアを共有してみてね！\n\nあなたの遊んだ証はいつまでもここにあります。\n好きなときにまた来てね。','とじる','',null,null,1),2400)}} // 最後のごほうびのときだけ。「とじる」でしか閉じない
 let achKey='';
 function drawAch(){
   if($('emoji').hidden)return;
@@ -317,9 +369,10 @@ function drawAch(){
     b.textContent=nm;sm.textContent=ds;sm.style.whiteSpace='pre-line';e.textContent=pc;m.append(b,sm);if(w>=0){const i=document.createElement('i');i.style.setProperty('--w',w*100+'%');m.append(i)}if(id==='fin'&&S.fn){const l=document.createElement('button');l.className='lt';l.textContent='手紙を読む';l.onclick=()=>letter(1);m.append(l)}d.append(c,m,e);$('ach').append(d);
   }
 }
+const HID=['suit','kotatsu','whale'],shw=k=>sv(k)&&!(S.hid>>HID.indexOf(k)&1); // 買ったかざりのうち、しまっているもの(S.hid の桁)
 const sv=k=>S.si[k]||0, STARF=5; // 何階ごとに ほしを1個もらえるか
 // ==== 状態 ====
-const fresh=()=>({v:1,p:0,run:0,life:0,n:{},g:0,dawn:0,ever:0,em:{},h:[],t:Date.now(),taps:0,lap:0,mute:0,moon:0,rt:0,part:0,rec:[],sh:{},col:'green',q:1,used:0,bt:0,bo:0,snd:0,sak:0,aur:0,st:0,xm:0,dy:0,xd:0,sm:0,hb:0,hp:0,hm:0,inf:0,wb:0,sw:2,star:0,si:{},ig:0,il:0,iL:1,iT:30,ix:0,sg:1,inm:0,im:0,fv:0,fvN:0,fvF:0,fvX:5,cz:0,ac:{},cu:{},ft:0,fn:0,lt:0,bk:0,vs:5,vb:5,bgp:0,ls:0,rx:[0,0]}); // 終わらない夜: inf=いま入っている ig=この学年で始めた il=スコアの桁(log10) iL=毎秒の桁 iT=つぎの2倍まで ix=最高階 // hm=この学年にページで買った花丸 // // st=1で冬の校舎, xm=ツリー(1朝になった 2見送った 3冬へ行った), dy=開けた窓, xd=読めた冬の日記, sm=雪だるま, hb/hp=贈りものの花丸(もらった/進級待ち) // // sak=夜桜, aur=オーロラ // used=使い切った花丸, bt/bo=一時アイテムの残り秒 // rt=この回に開いていた秒数, part=途中から計測
+const fresh=()=>({v:1,p:0,run:0,life:0,n:{},g:0,dawn:0,ever:0,em:{},h:[],t:Date.now(),taps:0,lap:0,mute:0,moon:0,rt:0,part:0,rec:[],sh:{},col:'green',q:1,used:0,bt:0,bo:0,snd:0,sak:0,aur:0,st:0,xm:0,dy:0,xd:0,sm:0,hb:0,hp:0,hm:0,inf:0,wb:0,sw:2,star:0,si:{},ig:0,il:0,iL:1,iT:30,ix:0,sg:1,inm:0,im:0,fv:0,fvN:0,fvF:0,fvX:5,cz:0,ac:{},cu:{},ft:0,fn:0,lt:0,bk:0,vs:5,vb:5,bgp:0,ls:0,rx:[0,0],mc:0,hid:0,bd:0,tn:0,tw:0}); // mc=最高コンボ // // 終わらない夜: inf=いま入っている ig=この学年で始めた il=スコアの桁(log10) iL=毎秒の桁 iT=つぎの2倍まで ix=最高階 // hm=この学年にページで買った花丸 // // st=1で冬の校舎, xm=ツリー(1朝になった 2見送った 3冬へ行った), dy=開けた窓, xd=読めた冬の日記, sm=雪だるま, hb/hp=贈りものの花丸(もらった/進級待ち) // // sak=夜桜, aur=オーロラ // used=使い切った花丸, bt/bo=一時アイテムの残り秒 // rt=この回に開いていた秒数, part=途中から計測
 const num=x=>Number.isFinite(+x)&&+x>=0?+x:0;
 function clean(o){ // 読みこんだ値を確かめる
   const s=fresh();if(!o||typeof o!=='object')return s;
@@ -332,10 +385,11 @@ function clean(o){ // 読みこんだ値を確かめる
   for(const i of GOODS){const c=Math.min(i[3],Math.floor(num(o.sh&&o.sh[i[0]])));if(c)s.sh[i[0]]=c}
   for(const i of COLS)if(o.sh&&o.sh['c_'+i[0]])s.sh['c_'+i[0]]=1;
   if(o.sh&&o.sh.pencil)s.sh.pencil=1;
+  for(const i of TUNE)if(o.sh&&o.sh[i[0]])s.sh[i[0]]=1;s.tn=Math.min(4,Math.floor(num(o.tn)));s.tw=Math.min(4,Math.floor(num(o.tw)));
   if(COLS.some(i=>i[0]===o.col&&(i[0]==='green'||s.sh['c_'+i[0]])))s.col=o.col;
   s.snd=[0,1,2].includes(o.snd)?o.snd:0;s.sw=[0,1,2].includes(o.sw)?o.sw:2;s.wb=o.wb||Array.isArray(o.rec)&&o.rec.some(q=>q&&q.w)?1:0;s.star=Math.floor('star'in o?num(o.star):num(o.ix)/STARF);for(const i of ISH){const c=Math.min(i[2].length,Math.floor(num(o.si&&o.si[i[0]])));if(c)s.si[i[0]]=c}s.sak=o.sak?1:0;s.aur=o.aur?1:0;s.st=o.st?1:0;s.xm=Math.min(3,Math.floor(num(o.xm)));s.dy=Math.min(24,Math.floor(num(o.dy)));s.xd=Math.min(24,Math.floor(num(o.xd)));s.sm=Math.min(SNOW,Math.floor(num(o.sm)));s.hb=Math.floor(num(o.hb));s.hp=Math.floor(num(o.hp));s.hm=Math.min(300,Math.floor(num(o.hm)));s.ig=o.ig&&s.st&&s.dy>=24?1:0;s.inf=o.inf&&s.ig?1:0;if(s.ig){s.il=Math.min(999,num(o.il));s.iL=Math.min(1e7,num(o.iL)||1);s.iT=clamp(num(o.iT),0,100)}s.ix=Math.floor(num(o.ix));s.ft=s.ig&&o.ft?1:0;s.fn=o.fn?1:0;s.lt=o.lt?1:0;s.bk=o.bk?1:0;s.fvX=num(o.fvX)===10?10:5;for(const x of ACH)if(o.ac&&o.ac[x[0]])s.ac[x[0]]=1;s.cz=Math.min(CZ.length,Math.floor(num(o.cz)));for(const i of ITM)s.cu[i[0]]=Math.min(60,Math.floor(num(o.cu&&o.cu[i[0]])));for(const k of['vs','vb'])if(k in o)s[k]=clamp(Math.round(num(o[k])),0,10);s.fv=s.ig?Math.min(30,num(o.fv)):0;s.fvN=Math.floor(num(o.fvN));s.fvF=Math.floor(num(o.fvF));s.im=s.ig?Math.min(2,Math.floor(num(o.im))):0;s.inm='inm'in o?Math.min(999,Math.floor(num(o.inm))):s.ix>=72&&!(s.ig&&s.il>=72)?1:0;if(s.inm)s.sh.c_rainbow=1;if(s.inm&&o.col==='rainbow')s.col='rainbow';s.used=Math.floor(num(o.used));s.bt=Math.min(36000,num(o.bt));s.bo=Math.min(36000,num(o.bo));
   s.q=o.q===10&&s.sh.bulk?10:1;s.moon=o.moon?1:0;s.rt=num(o.rt);s.part=o.part||(!('rt' in o)&&(s.g||s.run))?1:0;
-  s.bgp=o.bgp?1:0;s.ls=s.ig&&o.ls?1:0;if(Array.isArray(o.rx))s.rx=[0,1].map(i=>Math.min(99999,Math.floor(num(o.rx[i]))));
+  s.mc=Math.min(99999,Math.floor(num(o.mc)));s.hid=Math.min(7,Math.floor(num(o.hid)));s.bd=o.bd?1:0;s.bgp=o.bgp?1:0;s.ls=s.ig&&o.ls?1:0;if(Array.isArray(o.rx))s.rx=[0,1].map(i=>Math.min(99999,Math.floor(num(o.rx[i]))));
   if(Array.isArray(o.rec))s.rec=o.rec.slice(-300).filter(q=>q&&typeof q==='object').map(q=>({g:Math.floor(num(q.g)),s:num(q.s),part:q.part?1:0,w:q.w?1:0}));
   return s;
 }
@@ -344,7 +398,7 @@ try{S=clean(JSON.parse(localStorage.getItem(KEY)))}catch(e){}
 let wiped=false;
 function save(){S.t=Date.now();if(wiped)return;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 const N=k=>S.n[k]||0, has=k=>S.sh[k]||0;
-const hana=()=>PTS*S.g+S.hb-S.used-has('pencil')-GOODS.reduce((a,i)=>a+i[2]*has(i[0]),0)-COLS.reduce((a,i)=>a+(has('c_'+i[0])?i[2]:0),0);
+const hana=()=>PTS*S.g+S.hb-S.used-has('pencil')-GOODS.reduce((a,i)=>a+i[2]*has(i[0]),0)-COLS.reduce((a,i)=>a+(has('c_'+i[0])?i[2]:0),0)-TUNE.reduce((a,i)=>a+(has(i[0])?i[2]:0),0);
 const steps=c=>2**[10,25,50,100].filter(x=>c>=x).length;
 let buff={tap:0,all:0};
 const mult=()=>(S.aur?2:1)*(1+2*S.g)*(1+.01*Object.keys(S.em).length)*(1+KEEP*clamp(hana(),0,KEEPM))*(1+.05*S.cz)*(1+achUp())*(1+starUp());
@@ -445,12 +499,6 @@ function bp(f,len,vol=.05,type='',w=0){
   g2.gain.setValueAtTime(.0001,t);g2.gain.exponentialRampToValueAtTime(v*(chime?.12:.28),t+.004);g2.gain.exponentialRampToValueAtTime(.0005,t+l2);
   o2.connect(g2);g2.connect(to);o2.start(t);o2.stop(t+l2+.02);
 }
-// 拍の合図。ふわっと入る、まるい「とん」だけの音
-function pulse(head,c){ // c=夜の曲の、いまの和音
-  if(!ac||S.mute||ac.state!=='running')return;mkOut();
-  const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain(),v=head?.05:.034;o.type='sine';o.frequency.value=c?c[head?1:0]:head?233:196;
-  g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+.02);g.gain.exponentialRampToValueAtTime(.0005,t+.17);o.connect(g);g.connect(outB);o.start(t);o.stop(t+.2);
-}
 // フィーバーの曲。ふわっと入って消える、角のない音
 function soft(f,len,v){
   if(!ac||S.mute||ac.state!=='running')return;mkOut();
@@ -464,6 +512,13 @@ function jot(k){if(!ac||S.mute||ac.state!=='running')return;mkOut();const go=b=>
 // れきしの音は、前の音から1分半たっていれば「めくって、書く」。はじめのうちは続けて増えるので、あいだが短いときは「さらっ」だけ。3秒以内なら鳴らさない
 let hjT=-1e9;
 function histJot(){const t=performance.now(),d=t-hjT;if(d<3000)return;hjT=t;jot(d>90000?'hist':'hist2')}
+// 冬の校舎に着いたときと、冬の校舎で進級したときは、チャイムのかわりに鈴を「シャン、シャン、シャン」
+function sleigh(){
+  if(!ac||S.mute||ac.state!=='running')return;mkOut();
+  if(!jOut){jOut=ac.createBiquadFilter();jOut.type='lowpass';jOut.frequency.value=8200;jOut.Q.value=.3;jOut.connect(seG)}
+  if(!jBuf)jBuf=mkBells();
+  const t=ac.currentTime+.03;[[0,1],[.55,1],[1.1,1]].forEach(([w,v])=>{for(const[d,k]of[[0,1],[.07,.5]]){const q=ac.createBufferSource(),g=ac.createGain();q.buffer=pick(jBuf);q.playbackRate.value=rnd(.95,1.04);g.gain.value=.17*v*k;q.connect(g);g.connect(jOut);q.start(t+w+d)}});
+}
 const bell=()=>[659,523,587,392,0,392,587,659,523].forEach((f,i)=>f&&bp(f,1.1,.09,'triangle',i*.5));
 
 // ==== 画面のドット絵 ====
@@ -596,7 +651,7 @@ function bike(bx,by,go,ride,mv,q){
       [0,.45].forEach((h,k)=>{const s=t-h;if(t<0||s<0||s>=.55)return;const u=s/.55,e=1-(1-u)**2;g.globalAlpha=u<.5?1:1-(u-.5)/.5;['.##','.#.','.#.','##.','##.'].forEach((r,j)=>[...r].forEach((c,i)=>{if(c==='#')R(bx+21+k*3+i,by-17-Math.round(e*7)+j,1,1,'#ffd27a')}));g.globalAlpha=1})}}
 }
 // 校庭のウサギ。朝になったら寝る
-const rbs=[{x:-34,d:1,t:0,w:.6,c:'#fff4e0',k:'#d9c0d6'},{x:30,d:-1,t:0,w:1.4,c:'#d3a57a',k:'#a97b58'},{x:48,d:-1,t:0,w:2,c:'#c4bfd2',k:'#948da8'}];
+const rbs=[{x:-34,d:1,t:0,w:.6,c:'#fff4e0',k:'#d9c0d6'},{x:30,d:-1,t:0,w:1.4,c:'#94532f',k:'#6e3a20',tl:'#f3dcc0',eye:'#24121a'},{x:48,d:-1,t:0,w:2,c:'#fbf6ee',k:'#cfc6d6',e:'#615b7c',tl:'#615b7c',m:'#615b7c'}]; // 白・栗色・白黒のパンダうさぎ。白黒で見ても、明るさと模様で見分けがつく色(2026-12-22)。e=耳 tl=しっぽ m=ぶち
 // ごほうびのうさぎ: 金の旗で金色、金色の日記で宇宙柄。体の色は、模様(パターン)でぬる
 function pat(w,h,f){const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');f((a,b,ww,hh,col)=>{x.fillStyle=col;x.fillRect(a,b,ww,hh)});return g.createPattern(c,'repeat')}
 const goldP=pat(18,18,q=>{q(0,0,18,18,'#e09b14');for(let i=0;i<18;i++){q(i,(i+2)%18,1,1,'#f0b52a');q(i,(i+3)%18,1,1,'#ffd447');q(i,(i+4)%18,1,1,'#fff1a8');q(i,(i+5)%18,1,1,'#ffd447');q(i,(i+6)%18,1,1,'#f0b52a');q(i,(i+12)%18,1,1,'#c98410')}}), // 金: ななめの光が、ゆっくり体をすべっていく
@@ -618,22 +673,22 @@ function rabbit(dt,rb){
   else if(!sleep&&!calm){if(rb.w>0){rb.w-=dt;if(rb.w<=0){rb.t=.42;if(rb.x>52)rb.d=-1;else if(rb.x<-52)rb.d=1;else if(Math.random()<.12)rb.d*=-1}}
     else{rb.t-=dt;rb.x+=rb.d*dt*19;up=Math.sin(clamp(rb.t/.42,0,1)*Math.PI)*6;if(rb.t<=0)rb.w=Math.random()<.65?rnd(.08,.2):rnd(.7,2.2)}}
   if(S.inf&&!calm&&!(still())&&!rb.leap&&up<1&&!look)up=Math.abs(Math.sin(clock*TAU+rb.x*.02))*(S.fv>0?11:2.6);
-  const X=Math.round(cx+rb.x),G=gy+8,Y=G-Math.round(up),c=rb.c,k=rb.k,P=(x,y,w,h,q)=>R(rb.d>0?X+x:X-x-w,Y+y,w,h,q);
+  const X=Math.round(cx+rb.x),G=gy+8,Y=G-Math.round(up),c=rb.c,k=rb.k,e=rb.e||c,tl=rb.tl||c,m=rb.m,P=(x,y,w,h,q)=>R(rb.d>0?X+x:X-x-w,Y+y,w,h,q);
   R(X-5,G,10,1,'#1a1434');
   if(rb.halo){g.globalAlpha=.16+(rb.sp?Math.sin(clock*1.3)*.05:0);disc(X,Y-4,9,rb.halo);g.globalAlpha=1;const t=calm?0:clock;rb.c.setTransform&&rb.c.setTransform(new DOMMatrix([1,0,0,1,rb.sp?Math.round(t*1.5)%16:Math.round(t*7)%18,0]))} // ぼんやり光って、夜でも見える
   if(rb.gold&&!calm)for(let i=0;i<3;i++){const q=(clock*.6+i/3)%1,a=i*2.1+Math.floor(clock*.6+i/3)*1.7;g.globalAlpha=Math.sin(q*Math.PI);R(X+Math.cos(a)*8,Y-6+Math.sin(a)*5-q*4,1,1,'#fff4c0');g.globalAlpha=1} // 金色のうさぎのまわりに、小さなきらきら
-  if(sleep){const b=Math.sin(clock*1.8)>0?1:0;P(-5,-4-b,8,4+b,c);P(-4,-5-b,6,1,c);P(-6,-3,2,2,c);P(1,-4,5,4,c);P(-2,-5,4,1,k);P(-1,-4,4,1,'#ffb3c4');P(3,-2,2,1,'#5d3540');P(-5,-1,7,1,k);if(S.st&&!S.inf){P(1,-5,5,1,'#fff9f4');P(1,-7,4,2,'#d8374f');P(0,-8,3,1,'#d8374f');P(-1,-8,1,2,'#fff9f4')}
+  if(sleep){const b=Math.sin(clock*1.8)>0?1:0;P(-5,-4-b,8,4+b,c);P(-4,-5-b,6,1,c);P(-6,-3,2,2,tl);P(1,-4,5,4,c);if(m){P(-5,-4-b,4,3+b,m);P(-4,-5-b,3,1,m);P(1,-3,2,2,m)}P(-2,-5,4,1,rb.e||k);P(-1,-4,4,1,'#ffb3c4');P(3,-2,2,1,'#5d3540');P(-5,-1,7,1,k);if(S.st&&!S.inf){P(1,-5,5,1,'#fff9f4');P(1,-7,4,2,'#d8374f');P(0,-8,3,1,'#d8374f');P(-1,-8,1,2,'#fff9f4')}
     for(let i=0;i<2;i++){const q=(clock*.35+i*.5)%1,x=X+rb.d*(7+q*6),y=G-9-q*13;g.globalAlpha=1-q;R(x,y,3,1,'#4a2845');R(x+1,y+1,1,1,'#4a2845');R(x,y+2,3,1,'#4a2845')}g.globalAlpha=1;return}
   const shades=()=>{P(1,-7,6,1,'#15122f');P(2,-7,2,3,'#15122f');P(5,-7,2,3,'#15122f');P(2,-7,1,1,'#8fb7ff');P(5,-7,1,1,'#8fb7ff')};
   const wear=()=>{
     if(S.inf&&!(still()))shades();
-    if(S.inf&&sv('suit')){const hx=X+rb.d*3;g.globalAlpha=.3;disc(hx,Y-7,6,'#bfe6ff');g.globalAlpha=1;R(hx-4,Y-13,8,1,'#e8f6ff');R(hx-6,Y-10,1,6,'#e8f6ff');R(hx+6,Y-10,1,6,'#e8f6ff');R(hx-4,Y-1,8,1,'#c9d6ea');R(hx-3,Y-11,2,2,'#ffffff')}
+    if(S.inf&&shw('suit')){const hx=X+rb.d*3;g.globalAlpha=.3;disc(hx,Y-7,6,'#bfe6ff');g.globalAlpha=1;R(hx-4,Y-13,8,1,'#e8f6ff');R(hx-6,Y-10,1,6,'#e8f6ff');R(hx+6,Y-10,1,6,'#e8f6ff');R(hx-4,Y-1,8,1,'#c9d6ea');R(hx-3,Y-11,2,2,'#ffffff')}
     if(S.st&&!S.inf){P(1,-9,5,1,'#fff9f4');P(1,-11,4,2,'#d8374f');P(0,-12,3,1,'#d8374f');P(-1,-12,1,2,'#fff9f4')}
   };
-  if(look){const w=Math.sin(clock*17)>0?1:0;P(-6+w,-6,6,5,c);P(-8+w,-6,2,2,k);P(-5+w,-1,4,1,c);P(-1,-4,5,3,c);P(-1,-2,5,1,k);P(2,-1,3,1,c);P(1,-8,5,5,c);P(4,-8,1,3,'#4a2838');P(5,-5,1,1,'#ff9db3');P(0,-13,1,5,c);P(2,-13,2,5,c);P(2,-12,1,3,'#ffb3c4');wear();return}
-  P(-4,-5,7,4,c);P(-3,-6,5,1,c);P(-4,-2,7,1,k);P(-6,-4,2,2,c);P(1,-8,5,5,c);P(4,-7,1,2,'#4a2838');P(5,-5,1,1,'#ff9db3');
-  if(up>1){P(-1,-9,3,1,c);P(-2,-10,3,1,k);P(-5,-1,3,1,c);P(2,-2,3,1,c)}
-  else{P(1,-12,1,4,c);P(3,-12,2,4,c);P(3,-11,1,3,'#ffb3c4');P(-4,-1,3,1,c);P(1,-1,2,1,c)}
+  if(look){const w=Math.sin(clock*17)>0?1:0;P(-6+w,-6,6,5,c);if(m)P(-6+w,-6,4,4,m);P(-8+w,-6,2,2,rb.tl||k);P(-5+w,-1,4,1,c);P(-1,-4,5,3,c);P(-1,-2,5,1,k);P(2,-1,3,1,c);P(1,-8,5,5,c);if(m)P(1,-8,2,4,m);P(4,-8,1,3,rb.eye||'#4a2838');P(5,-5,1,1,'#ff9db3');P(0,-13,1,5,e);P(2,-13,2,5,e);P(2,-12,1,3,'#ffb3c4');wear();return}
+  P(-4,-5,7,4,c);P(-3,-6,5,1,c);P(-4,-2,7,1,k);P(-6,-4,2,2,tl);if(m){P(-4,-5,4,3,m);P(-3,-6,3,1,m)}P(1,-8,5,5,c);if(m)P(1,-8,2,4,m);P(4,-7,1,2,rb.eye||'#4a2838');P(5,-5,1,1,'#ff9db3');
+  if(up>1){P(-1,-9,3,1,e);P(-2,-10,3,1,rb.e||k);P(-5,-1,3,1,c);P(2,-2,3,1,c)}
+  else{P(1,-12,1,4,e);P(3,-12,2,4,e);P(3,-11,1,3,'#ffb3c4');P(-4,-1,3,1,c);P(1,-1,2,1,c)}
   wear();
 }
 // ノート
@@ -660,7 +715,7 @@ function tap(){
   const[k,i]=target(),[x,y]=WIN[k][i];if(fly.length<24)fly.push({x0:cx,y0:LH-30,x1:cx+x,y1:gy+y,t:0,k:k+i});
   pops.push({x:cx+rnd(-26,26),y:LH-46,t:0,s:'+'+fmt(v,1)});
   tapSound(S.lap-1);
-  if(S.lap>=8){S.lap=0;if(S.st&&S.sm<SNOW&&++S.sm===SNOW)toast('雪だるまができました。\nこの学年のあいだ、タップが3倍です。');const lv=v*8*(S.sak?2:1);gain(lv);pops.push({x:cx,y:LH-58,t:-.1,s:'一周 +'+fmt(lv),b:1});[784,988,1175].forEach((f,j)=>bp(f,.14,.05,'square',.05+j*.07));for(let j=0;j<14;j++)sparks.push({x:cx+rnd(-30,30),y:LH-30,vx:rnd(-40,40),vy:rnd(-80,-30),t:0})}
+  if(S.lap>=8){S.lap=0;if(S.st&&S.sm<SNOW&&++S.sm===SNOW)toast('雪だるまができました。\nこの学年のあいだ、タップが3倍です。');const lv=v*8*(S.sak?2:1);gain(lv);pops.push({x:cx,y:LH-58,t:-.1,s:'1周 +'+fmt(lv),b:1});[784,988,1175].forEach((f,j)=>bp(f,.14,.05,'square',.05+j*.07));for(let j=0;j<14;j++)sparks.push({x:cx+rnd(-30,30),y:LH-30,vx:rnd(-40,40),vy:rnd(-80,-30),t:0})}
   if(pops.length>14)pops.shift();
 }
 // 絵文字をドットに
@@ -686,12 +741,13 @@ function emoB(e){
   else if(!sprDraw(t,e,24)){t.font='18px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif';t.textAlign='center';t.textBaseline='middle';t.fillText(e,12,13)}
   return emB[e]=c;
 }
-function spawnReact(){const wt=q=>(q[3]&&!S.st?0:1)*q[1]*(has('luck')&&!S.em[q[0]]?3:1);let r=Math.random()*EMO.reduce((a,e)=>a+wt(e),0),e=EMO[0];for(const q of EMO){if((r-=wt(q))<0){e=q;break}}const l=Math.random()<.5;react={e,x:l?-15:LW+15,y:0,q:Math.random(),d:l?1:-1,t:0};return react}
+const NOINF=new Set(['💪','💯']); // ふつうの夜だけの効き目がある絵文字は、終わらない夜には出さない
+function spawnReact(){const wt=q=>(q[3]&&!S.st||S.inf&&NOINF.has(q[0])?0:1)*q[1]*(has('luck')&&!S.em[q[0]]?3:1);let r=Math.random()*EMO.reduce((a,e)=>a+wt(e),0),e=EMO[0];for(const q of EMO){if((r-=wt(q))<0){e=q;break}}const l=Math.random()<.5;react={e,x:l?-15:LW+15,y:0,q:Math.random(),d:l?1:-1,t:0};return react}
 function catchReact(byRabbit){
   const [e,,info]=react.e,isNew=!S.em[e],rare=info==='1回だけ';let msg='';
   for(let j=0;j<16;j++)sparks.push({x:react.x,y:react.y,vx:rnd(-50,50),vy:rnd(-60,20),t:0});
   react=null;S.em[e]=(S.em[e]||0)+1;
-  if(S.inf){infDouble();S.iT-=inf2();msg='増え方が'+infMul()+'倍'}
+  if(S.inf){infDouble();S.iT-=inf2();msg='スピードアップ！'}
   else if(e==='💪'){buff.tap=20;msg='20秒間、タップが7倍'}
   else if(e==='💯'){buff.all=30;msg='30秒間、ぜんぶ3倍'}
   else{const v=baseRate()*(rare?120:60)+tap0()*20;gain(v);msg='+'+fmt(v)+'ページ'}
@@ -706,7 +762,7 @@ function catchMoon(){ // 1回の学年で一度だけ。3分ぶん + 50タップ
 }
 function hour(){if(S.aur)return 1;if(morn())return 5;return (21+8*Math.min(1,lit()/TOTAL))%24}
 function ptext(s,x,y,c){g.font='12px DotGothic16';g.textAlign='center';g.fillStyle='#1a1434';for(const[a,b]of[[-1,0],[1,0],[0,-1],[0,1]])g.fillText(s,Math.round(x)+a,Math.round(y)+b);g.fillStyle=c;g.fillText(s,Math.round(x),Math.round(y))}
-function constel(a){if(a<=.05)return;g.globalAlpha=a*.9;for(let i=0;i<S.cz;i++){const z=CZ[i];czDraw(R,z,clamp(Math.round(z[2]*LW)-8,2,LW-19),Math.round(z[3]*(LH-50)/178),calm?0:clock+i)}g.globalAlpha=1}
+function constel(a){if(a<=.05)return;g.globalAlpha=a*.9;for(let i=0;i<S.cz;i++){const z=CZ[i],x=clamp(Math.round(z[2]*LW)-8,2,LW-19),y=Math.round(z[3]*(LH-50)/178);g.globalAlpha=a*.34;g.drawImage(czArt(i),x-1,y-2);g.globalAlpha=a*.9;czDraw(R,z,x,y,calm?0:clock+i)}g.globalAlpha=1}
 function draw(dt){
   const gw=S.inf?Math.max(LH-50,Math.min(LH-14,Math.round((innerHeight>720?142:112)/PX)+133)):LH-50;if(gw!==gy){gy=gw;skyKey=''} // 終わらない夜は、お知らせに屋上がかぶらない高さまで下げる
   clock+=dt*clkR;bump-=dt;for(const k in flash)flash[k]-=dt;
@@ -750,13 +806,21 @@ function icon(id){const c=document.createElement('canvas');c.width=c.height=16;c
 const rows=ITEMS.map(i=>{const b=document.createElement('button');b.className='it';const a=icon(i[0]),m=document.createElement('span'),p=document.createElement('span');m.innerHTML='<span></span><small></small>';p.className='pr';p.innerHTML='<span></span><small></small>';b.append(a,m,p);b.onclick=()=>buy(i);const w=document.createElement('div'),x=document.createElement('button');w.className='rw';x.className='x10';x.innerHTML='×10<small></small>';x.setAttribute('aria-label',i[1]+'を10個買う');x.onclick=()=>buy(i,10);w.append(b,x);return{i,b,w,x,xc:x.children[0],n:m.children[0],d:m.children[1],c:p.children[0],o:p.children[1]}});
 const goB=document.createElement('button');goB.className='go';goB.textContent='進級する';goB.onclick=askUp;
 const bud=document.createElement('p');bud.className='note';bud.style.whiteSpace='pre-line';
-const dyB=document.createElement('button');dyB.className='go';dyB.onclick=openDay;
+// 冬の窓を開けるボタン。校舎と購買部のあいだの帯の右側に、いつも出しておく(2026-12-21)
+const dyB=document.createElement('button');dyB.id='day';dyB.innerHTML='<canvas width="14" height="14"></canvas><span><b></b><small></small></span>';$('tick').append(dyB);
+const dyT=dyB.querySelector('b'),dyC=dyB.querySelector('small');let dyK=-1;
+function dyIcon(ok){const t=dyB.firstChild.getContext('2d'),q=(x,y,w,h,c)=>{t.fillStyle=c;t.fillRect(x,y,w,h)};q(0,0,14,14,'#0b0920');q(1,1,12,12,ok?'#ffc861':'#221a45');if(ok)q(1,1,12,2,'#fff0b8');else q(2,2,3,1,'#4a3d72');q(6,1,2,12,'#33275c');q(1,6,12,2,'#33275c')} // 開けられるときは、灯りのついた窓
+// 窓は、ボタンの長押しでつづけて開けられる(2026-12-21 値段はそのまま。後半の連打の手間だけなくす)
+let dyH=0,dyL=0;const dyEnd=()=>{clearTimeout(dyH);dyH=0};
+dyB.onpointerdown=e=>{if(e.button)return;dyEnd();dyL=0;const go=()=>{if(!S.st||S.dy>=24||!$('modal').hidden||document.hidden){dyH=0;return}dyL=1;openDay();dyH=setTimeout(go,300)};dyH=setTimeout(go,450)};
+for(const k of['pointerup','pointercancel','pointerleave'])dyB.addEventListener(k,dyEnd);dyB.oncontextmenu=e=>e.preventDefault();dyB.onanimationend=()=>dyB.classList.remove('pop');
+dyB.onclick=()=>{if(dyL){dyL=0;return}openDay()};
 const mvB=document.createElement('button');mvB.className='go sub';mvB.onclick=atTree;
-const inB=document.createElement('button');inB.className='go sub';inB.onclick=infGo;const inA=document.createElement('button');inA.className='go sub';inA.textContent='もう一晩はじめる';inA.onclick=again;const inP=document.createElement('p');inP.className='note';inP.style.whiteSpace='pre-line';
+const inB=document.createElement('button');inB.className='go sub';inB.onclick=infGo;const inA=document.createElement('button');inA.className='go sub';inA.textContent='もう一晩はじめる';inA.onclick=again;
 // 終わらない夜の店(夜のあいだだけ、購買部に並ぶ)
-const inH=document.createElement('h2');inH.style.cssText='font-weight:400;font-size:18px;margin:14px 4px 4px;color:var(--honey)';const inN=document.createElement('p');inN.className='note';inN.textContent='ほしは、'+STARF+'階のぼるごとに1個もらえます。買ったものは、ずっと残ります。持っているほし1個につき、ふつうの校舎の増え方が +0.1%になります（'+STARM+'個まで）。';
-const inR=ISH.map(i=>{const b=prow(picon(t=>t.drawImage(emo(i[3]),0,0)),i[1],i[4],' ','',false,false,()=>{wake();const c=sv(i[0]),q=i[2][c];if(!S.inf||q===undefined||S.star<q)return;S.star-=q;S.si[i[0]]=c+1;S.iT=Math.min(S.iT,inf2());[659,880,1319].forEach((f,j)=>bp(f,.15,.05,'',j*.07));toast(i[1]+' を手に入れました。');ui();save()});return{i,b,n:b.querySelector('span span'),p:b.querySelector('.pr span'),o:b.querySelector('.pr small')}});
-const czB=prow(picon(t=>czDraw((x,y,w,h,c)=>{t.fillStyle=c;t.fillRect(x,y,w,h)},CZ[2],1,2)),'星座','',' ','',false,false,()=>{
+const inH=document.createElement('h2');inH.style.cssText='font-weight:400;font-size:18px;margin:14px 4px 4px;color:var(--honey)';
+const inR=ISH.map(i=>{const b=prow(picon(t=>t.drawImage(emo(i[3]),0,0)),i[1],ishTxt(i,0),' ','',false,false,()=>{wake();const c=sv(i[0]),q=i[2][c],h=HID.indexOf(i[0]);if(S.inf&&q===undefined&&h>=0){S.hid^=1<<h;bp(S.hid>>h&1?440:659,.1,.04);ui();save();return}if(!S.inf||q===undefined||S.star<q)return;S.star-=q;S.si[i[0]]=c+1;S.iT=Math.min(S.iT,inf2());[659,880,1319].forEach((f,j)=>bp(f,.15,.05,'',j*.07));toast(i[1]+' を手に入れました。');ui();save()});return{i,b,n:b.querySelector('span span'),p:b.querySelector('.pr span'),o:b.querySelector('.pr small')}});
+const czB=prow(picon(t=>{t.globalAlpha=.5;t.drawImage(czArt(2),0,0);t.globalAlpha=1;czDraw((x,y,w,h,c)=>{t.fillStyle=c;t.fillRect(x,y,w,h)},CZ[2],1,2)}),'星座','',' ','',false,false,()=>{
   wake();const z=CZ[S.cz];if(!S.inf||!z||S.star<z[1])return;S.star-=z[1];S.cz++;[784,988,1175,1568].forEach((f,j)=>bp(f,1,.04,'',j*.14));toast('「'+z[0]+'」が夜空に灯りました。\nいつもの校舎の空にも見えます（増え方 +5%）。');drawEmo();ui();save()});
 let shower=0;
 const itCost=i=>Math.ceil(i[2]*1.5**(S.cu[i[0]]||0)),itNo=i=>still()||S.ft||S.star<itCost(i)||i[0]==='fever'&&S.fv>0||i[0]==='shower'&&shower>0;
@@ -767,17 +831,16 @@ const itR=ITM.map(i=>{const b=prow(picon(t=>t.drawImage(emo(i[3]),0,0)),i[1],i[4
   else{S.iL+=3;infAdd(S.il+Math.log10(999));bp(392,.2,.05);bp(587,.2,.05,'',.1);bp(784,.3,.05,'',.2)}
   ui();save()});return{i,b,p:b.querySelector('.pr span'),o:b.querySelector('.pr small')}});
 const head=t=>{const h=document.createElement('h2');h.style.cssText=inH.style.cssText;h.textContent=t;return h};
-const itN=document.createElement('p');itN.className='note';itN.textContent='使いきりの品は、使うたびに値上がりします。つぎの夜になると、もとの値段に戻ります。';
 const inS=document.createElement('div');inS.append(head('使いきり'),...itR.map(x=>x.b));
-const inT=document.createElement('div'),czT=document.createElement('div'),inE=document.createElement('div');czT.append(head('星座'),czB);inE.append(head('この夜のこと'),inP,inN,itN);inS.append(inT,czT,inE);
+const inT=document.createElement('div'),czT=document.createElement('div');czT.append(head('星座'),czB);inS.append(inT,czT);
 let inK='';
 function inSort(){ // 買い終わった品は下へ。全部そろった店は、星座の下へ
   const f=inR.map(x=>sv(x.i[0])>=x.i[2].length?1:0),all=f.every(q=>q),k=f.join('')+(all&&S.cz<CZ.length);if(k===inK)return;inK=k;
-  inT.append(inH,...inR.filter((x,i)=>!f[i]).map(x=>x.b),...inR.filter((x,i)=>f[i]).map(x=>x.b));all&&S.cz<CZ.length?inS.insertBefore(czT,inT):inS.insertBefore(inT,czT);
+  inT.append(inH,...inR.filter((x,i)=>!f[i]).map(x=>x.b),...inR.filter((x,i)=>f[i]).sort((x,y)=>HID.includes(y.i[0])-HID.includes(x.i[0])).map(x=>x.b));all&&S.cz<CZ.length?inS.insertBefore(czT,inT):inS.insertBefore(inT,czT);
 }
 const hmB=prow(picon(t=>t.drawImage(emo('💮'),0,0)),'花丸','冬の朝だけ、ページで買えます',' ','',false,false,buyHana);const hmN=hmB.querySelector('span span'),hmC=hmB.querySelector('.pr span');hmB.querySelector('.pr small').textContent='ページ';
 $('way').append(inA,inB,goB,mvB);
-$('shop').append(inS,dyB,hmB,...rows.map(r=>r.w),bud);
+$('shop').append(inS,hmB,...rows.map(r=>r.w),bud);
 function buy(i,q=1){
   wake();const c=cost(i,q);if(S.p<c)return;
   S.p-=c;const k=i[0];
@@ -791,6 +854,9 @@ function buy(i,q=1){
   if(!S.st&&!S.dawn&&lit()>=TOTAL){S.dawn=1;const first=!S.ever;S.ever=1;bell();unlock();setTimeout(()=>showDawn(first),2600)}
   ui();save();
 }
+// 終わらない夜の説明。はじめて入るときと、右上のノートのアイコンで、同じ文を出す。計算のしくみは書かない(2026-12-22 ユーザーの方針: 目的と、することだけ)
+const howTo=()=>'上をめざしましょう。\n\n日記をタップしてまわすと、校舎がのびます。\n光る枠が重なる瞬間にタップすると、もっとのびます。\n\nほしは、'+STARF+'階のぼるごとに1個もらえます。\nほしで、終わらない夜のお店のものが買えます。';
+$('how').onclick=()=>{wake();if(still())return;ask('終わらない夜',howTo(),'とじる','')};
 // 冬の窓をひとつ開ける
 const winCost=()=>Math.ceil(WIN0*WINR**S.dy);
 function openDay(){
@@ -805,8 +871,10 @@ function openDay(){
   [659,784,988,1319].forEach((f,j)=>bp(f,.2,.06,'',j*.09));
   const last=S.dy>=24;if(last){S.dawn=1;S.ever=1;bell()}
   checkSakura();checkAurora();drawHist();ui();save();
-  ask('12月'+S.dy+'日',msg+'\n\n🎁 '+gf,'とじる','',last?()=>setTimeout(showDawn,1800):null);
+  dayToast('12月'+S.dy+'日　'+msg+'\n🎁 '+gf);if(last)setTimeout(dawnSoon,2600);
 }
+// すこし朝を見せてから、25日の朝を出す(いつもの校舎と同じ2.6秒。24日目の日記は、れきしでも読める)。ほかの画面が開いていたら、閉じるまで待つ
+function dawnSoon(){if(!S.st||S.dy<24||S.inf)return;if($('modal').hidden)showDawn();else setTimeout(dawnSoon,1000)}
 // 冬の朝だけ、ページで花丸を買える
 const hmCost=()=>Math.ceil(HM0*HMR**S.hm), hmOpen=()=>S.st&&S.dy>=24;
 function buyHana(){
@@ -815,15 +883,15 @@ function buyHana(){
   for(let j=0;j<18;j++)sparks.push({x:cx+rnd(-30,30),y:LH-30,vx:rnd(-45,45),vy:rnd(-90,-30),t:0});
   toast('花丸を1個もらいました。いま'+hana()+'個です。');drawPt();ui();save();
 }
-// ==== 終わらない夜 ==== 冬の朝 + オーロラ + 花丸の店コンプリートで入れる。閉じている間も、ゆっくり伸びる
+// ==== 終わらない夜 ==== 冬の朝 + オーロラ + 花丸の店のもちものコンプリートで入れる。閉じている間も、ゆっくり伸びる
 const infMul=()=>2+.5*sv('grow');
 const heavy=()=>S.il<72?1+HVY*S.il/72:1; // ∞までは上の階ほど重く、∞をこえると軽くなる
-const inf2=()=>(30-2*sv('watch'))*heavy(), infLap=()=>2+sv('turn'); // 何秒ごとに2倍 / 一周で縮む秒数
-const goodsLeft=()=>GOODS.filter(i=>has(i[0])<i[3]).length+COLS.filter(i=>i[0]!=='green'&&i[0]!=='rainbow'&&i[0]!=='gold'&&!has('c_'+i[0])).length+(has('pencil')?0:1);
+const inf2=()=>30*heavy(), infLap=()=>2+sv('turn'); // 何秒ごとに2倍 / 一周で縮む秒数
+const goodsLeft=()=>GOODS.filter(i=>has(i[0])<i[3]).length;
 const infOpen=()=>hmOpen()&&S.aur&&!goodsLeft();
 const UNIT=['','万','億','兆','京','垓','𥝱','穣','溝','澗','正','載','極','恒河沙','阿僧祇','那由他','不可思議','無量大数'];
-function ifmt(l){if(l<4)return Math.floor(10**l+1e-9).toLocaleString('ja-JP');if(l>=72)return'∞'+(Math.floor(l)-71);const k=Math.floor(l/4),m=10**(l-k*4);return(m<10?Math.floor(m*100)/100:m<1000?Math.floor(m*10)/10:Math.floor(m)).toLocaleString('ja-JP')+UNIT[k]}
-const INFSAY={6:'雲の高さまで来ました。',10:'雲の上に出ました。先にウサギがいました。',20:'オーロラの中です。すこし、あたたかいです。',30:'月のとなりです。月は、まだ起きています。',40:'流れ星が、ここまで来ると横を通ります。',52:'土星が見えます。輪のところで、だれかが日記を回しています。',68:'無量大数に着きました。数の名前は、ここまでです。',72:'名前のない数になりました。それでも、日記は回っています。',200:'だれかの消しゴムが、くるくる回りながら通りすぎました。',300:'下の階から、まだ日記が回ってきます。',400:'ここでは、書いた字がすこしだけ浮きます。',500:'ちょうど半分くらいです。ウサギがお茶を入れました。',600:'だれかの書いたページが、紙ひこうきになって飛んでいきます。',700:'となりの銀河にも、灯りのついた窓が見えます。',800:'星のクラゲの群れが、宇宙を漂っています。交換日記に少し興味があるようです。',900:'足もとのほうから、青くて丸いものがのぼってきます。',100:'下を見ても、校庭はもう見えません。手をふると、星がひとつ返事をしました。'};
+function ifmt(l){if(l<4)return Math.floor(10**l+1e-9).toLocaleString('ja-JP');if(l>=72)return'∞'+[...String(Math.floor(l)-71)].map(c=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[c]).join('');const k=Math.floor(l/4),m=10**(l-k*4);return(m<10?Math.floor(m*100)/100:m<1000?Math.floor(m*10)/10:Math.floor(m)).toLocaleString('ja-JP')+UNIT[k]}
+const INFSAY={6:'雲の高さまで来ました。',10:'雲の上に出ました。先にウサギがいました。',20:'オーロラの中です。少し、あたたかいです。',30:'月のとなりです。月は、まだ起きています。',40:'流れ星が、ここまで来ると横を通ります。',52:'土星が見えます。輪のところで、だれかが日記をまわしています。',68:'無量大数に着きました。数の名前は、ここまでです。',72:'名前のない数になりました。それでも、日記はまわっています。',200:'だれかの消しゴムが、くるくる回りながら通りすぎました。',300:'下の階から、まだ日記がまわってきます。',400:'ここでは、書いた字が少しだけ浮きます。',500:'ちょっとひと休み。ウサギがお茶を入れました。',600:'だれかの書いたページが、紙ひこうきになって飛んでいきます。',700:'となりの銀河にも、灯りのついた窓が見えます。',830:'星のクラゲの群れが、宇宙を漂っています。交換日記に少し興味があるようです。',900:'足もとのほうから、青くて丸いものがのぼってきます。',100:'下を見ても、校庭はもう見えません。手を振ると、星がひとつ返事をしました。'};
 // 100階ごとの空の色(1までは使わない)と、その帯にだけあるもの
 const BAND=['#07061a','#07061a','#1a2f78','#4a2380','#155e50','#6b4020','#1d5f85','#6e2160','#0b1440','#1c1040'];
 // 階の帯ごとに、どの絵と空の色を出すか(2026-12-15 豪華さの順に並べかえ: 200消しゴム→300ノート→400文字→500湯のみ→600紙ひこうき→700銀河→800クラゲ→900地球)。数は、下の bandArt の絵の番号
@@ -948,23 +1016,154 @@ function jlSmall(o,X,Y,T,i,c,v){const{g,R,ell,ring}=o,p=Math.sin(T*1.6+i*1.9),rx
   g.globalAlpha=.7;ell(X,Y,rx,ry,c);g.globalAlpha=.9;ring(X,Y,rx,ry,'#ffffff',Math.PI*.05,Math.PI*.95);g.globalAlpha=.8;R(X,Y-1,1,1,'#ffffff');g.globalAlpha=1}
 let jlB=null;const jlBuf=()=>{if(!jlB){const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return{c,o:jlTools(c.getContext('2d'))}};jlB={big:mk(300,340),sm:Array.from({length:10},()=>mk(24,26)),bt:-9,st:-9}}return jlB};
 /* 階の帯の絵は、いきなり出さない(2026-12-15)。次の帯の絵は30階手前から、画面の上から少しずつ下りてきて、
-   通りすぎた帯の絵は、下へ流れながら25階ぶんで消える。うすくするときだけ、別のキャンバスに描いてから重ねる */
-let bandC=null;
+   通りすぎた帯の絵は、下へ流れながら消える(くわしくは「景色の切り替わり」)。うすくするときだけ、別のキャンバスに描いてから重ねる */
+// ==== 200階台の小物と、300階の切り替わり ==== 250階からえんぴつ、270階からノートのページ。300階でページが1冊の日記帳になり、えんぴつが題を書く
+const pcSp=()=>sprite('pencil',34,7,q=>{q(0,1,4,5,'#ef8fa6');q(0,1,4,1,'#ffb8c8');q(4,1,3,5,'#c9ccd8');q(5,1,1,5,'#8f93a8');q(7,1,18,5,'#f2b83a');q(7,1,18,1,'#ffd97a');q(7,5,18,1,'#c98a22');q(25,1,2,5,'#f0d3a4');q(27,2,2,3,'#f0d3a4');q(29,2,1,3,'#e2bd86');q(30,3,1,2,'#e2bd86');q(30,3,3,1,'#3b3648');q(31,3,2,1,'#2a2438')}),
+  erSp=()=>sprite('eraser',26,12,q=>{q(1,0,24,12,'#e9e6f4');q(0,1,26,10,'#e9e6f4');q(1,10,24,1,'#c9c4dc');q(9,0,16,12,'#3f6fc4');q(9,1,16,2,'#5f8fe0');q(9,8,16,3,'#1d2a52');q(12,4,10,3,'#fff4e0');q(13,5,2,1,'#3f6fc4');q(17,5,3,1,'#3f6fc4');q(2,2,2,2,'#ffffff')});
+// ノートの1ページ: けい線と、書いてある字。くしゃくしゃに丸めた形
+const pgSp=n=>sprite('page'+n,17,22,q=>{q(0,0,17,22,'#fff8e8');q(0,21,17,1,'#d9ccb0');q(16,0,1,22,'#d9ccb0');q(13,0,4,1,'#e9dcc4');for(let y=4;y<20;y+=3)q(3,y,12,1,'#c3d0ee');q(1,0,1,22,'#f0b8c0');[[9,6,11],[11,8,5],[7,10,9]][n].forEach((w,k)=>q(4,3+k*3+n*3,Math.min(w,11),1,['#7a6aa0','#8a7ab0','#e07a8a'][k]))}),
+  crSp=()=>sprite('crump',12,11,q=>{q(3,0,6,11,'#efe4cc');q(1,1,10,9,'#efe4cc');q(0,3,12,5,'#efe4cc');q(3,1,3,1,'#fffaf0');q(1,3,2,2,'#fffaf0');q(6,2,3,1,'#c9baa0');q(3,4,3,1,'#c9baa0');q(7,5,1,3,'#c9baa0');q(4,7,3,1,'#b8a88c');q(2,8,2,1,'#c9baa0');q(9,7,1,1,'#b8a88c');q(4,10,4,1,'#b8a88c')});
+const NPG=6,PGV=.055,pgh=v=>{v=Math.sin(v*91.3)*43758.5;return v-Math.floor(v)};
+// ページ1枚の、いまの場所と向き。下から上へ、ひらひら流れる
+function pgAt(i,T){const v=T*PGV+i/NPG,cyc=Math.floor(v),q=v-cyc;return{q,key:i+':'+cyc,x:Math.round(LW*(.08+pgh(i*2.3+cyc*1.7)*.84))+Math.sin(T*.8+i*2.1)*9,y:LH+20-q*(LH+46),r:Math.sin(T*.8+i*2.1+1.2)*.45,sx:.72+.28*Math.cos(T*1.5+i*1.9)}}
+function deskArt(dt,k,T,md){ // 200階台(消しゴムといっしょに出る)
+  const st=tchS.desk||(tchS.desk={x:null,y:60,rot:.2,scr:[]});
+  if(k<49.98){st.x=null;return}
+  if(st.x===null)st.x=k>53?LW*.62:LW+24; // 250階に着いたら、右の外から入ってくる
+  const a=tAge('pc'),ps=(st.ps||0)*Math.min(1,dt*9);st.ps=(st.ps||0)-ps;st.x+=ps-11*md;if(st.x<-26)st.x=LW+26;if(ps>.05)st.x=Math.min(st.x,LW+22); // さわると、進む向きの反対(右)へ跳ねる。押しつづけると、右のはしから出てこられない
+  st.y=Math.round(14+k*1.4)-20+Math.sin(T*1.05+2)*9-(a<.7?Math.sin(a/.7*Math.PI)*12:0);st.rot-=(a<1.5?-10*(1-a/1.5)+1.5*(a/1.5):1.5)*md; // はじかれると、ぴょんと跳ねて逆回転
+  spin(pcSp(),st.x,st.y,st.rot);
+  tReg(st.x,st.y,18,()=>{st.ps=(st.ps||0)+22;TCH.pc=clock;tBurst(st.x,st.y,14,{v:30,vy:-15,gr:60,life:1,cols:['#f2b83a','#f0d3a4','#6a6480']})});
+  if(k<69.98){st.pg0=null;g.globalAlpha=1;return}
+  if(st.pg0==null)st.pg0=k>73?-1e9:clock; // 270階に着いてから、下から1枚ずつ上がってくる
+  for(let i=0;i<NPG;i++){const P=pgAt(i,T);if((T-st.pg0)*PGV<P.q)continue;const t=clock-(st.scr[P.key]??-99),w=t<.45?Math.sin(t*60)*.8:t>3.2&&t<3.6?Math.sin(t*50)*.8:0;
+    if(t<.12)pgDraw(i,P,1-t/.12*.5);else if(t<3.6)spin(crSp(),P.x+w,P.y+(t<.5?Math.sin(t/.5*Math.PI)*4:0),P.r); // くしゃくしゃ。少しすると、ふるえて元に戻る
+    else if(t<3.85)pgDraw(i,P,.5+(t-3.6)/.25*.65);else if(t<4)pgDraw(i,P,1.15-(t-3.85));else pgDraw(i,P,1);
+    tReg(P.x,P.y,14,()=>{if(clock-(st.scr[P.key]??-99)<3.85)return;st.scr[P.key]=clock;tBurst(P.x,P.y,6,{v:20,vy:-8,gr:40,life:.6,cols:['#fff8e8','#d9ccb0']})})}
+  const ks=Object.keys(st.scr);if(ks.length>40)for(const x of ks.slice(0,20))delete st.scr[x];
+  g.globalAlpha=1;
+}
+function pgDraw(i,P,s){g.save();g.translate(Math.round(P.x),Math.round(P.y));g.rotate(P.r);g.scale(s*P.sx,s);g.imageSmoothingEnabled=false;g.drawImage(pgSp(i%3),-8,-11);g.restore()}
+const nkPlain=()=>sprite('nikkiP',18,22,q=>{q(3,0,15,22,'#3f8f5f');q(3,0,15,1,'#5fb07f');q(16,0,2,22,'#2c6a45');q(6,5,9,5,'#fff4e0');q(3,21,15,1,'#2c6a45');for(let y=2;y<21;y+=4){q(0,y,4,2,'#d8d8e8');q(0,y,1,2,'#9a9ab0')}}); // 題を書く前の日記帳(nkShut から題の線をぬいたもの)
+const JT=13; // この演出の長さ(秒)
+// 300階: a=着いてからの秒数。ページが集まって重なる(〜2.1) → 流れてくるのと同じ日記帳になる(2.3) → えんぴつが題を書く(3.1〜5.0) → えんぴつと消しゴムが飛び去る(5.5〜) → 日記帳は元の大きさになって、ほかの日記帳と同じように上へ流れる(6.3〜)
+function bookBurst(a){
+  const T0=bdT,sm=u=>{u=clamp(u,0,1);return u*u*(3-2*u)},bx=cx,by=Math.min(LH*.36,92),st=tchS.desk||{},e0=tchS.er;
+  if(a<2.35)for(let i=0;i<NPG;i++){const d=.15+i*.14,u=sm((a-d)/1.15),P=pgAt(i,T0+Math.min(a,d)),on=(T0-(st.pg0??1e9))*PGV>=P.q,x0=P.x,y0=on?P.y:LH+20,tx=bx+1+(i%3-1),ty=by-(i>>1),sw=Math.sin(u*Math.PI)*26*(i%2?1:-1); // まだ出ていなかったページは、下から来る
+    P.x=x0+(tx-x0)*u+sw;P.y=y0+(ty-y0)*u-Math.sin(u*Math.PI)*10;P.r=P.r*(1-u)+Math.sin(u*Math.PI)*1.9*(i%2?1:-1);P.sx=P.sx*(1-u)+u;g.globalAlpha=1;pgDraw(i,P,1+u)}
+  const lv=Math.max(0,a-6.3),lu=sm(lv/1.6),wr=clamp((a-3.1)/1.9,0,1),nod=a>5.05&&a<5.45?Math.sin((a-5.05)/.4*Math.PI)*4:0;
+  if(a>=2.3){const pop=a<2.7?1+Math.sin((a-2.3)/.4*Math.PI)*.16:1,s=2*pop-lu,up=(lv<1.6?lv*lv/3.2:lv-.8)*.06*(LH+50),X=bx+Math.sin(lv)*6*lu,Y=by-nod-up+Math.sin(a*1.7)*1.5*(1-lu); // 上がる速さは、ほかの日記帳と同じになる
+    if(Y>-26){g.globalAlpha=1;g.save();g.translate(Math.round(X),Math.round(Y));g.rotate(.9*(lv<1.6?lv*lv/3.2:lv-.8));g.scale(s,s);g.imageSmoothingEnabled=false;g.drawImage(nkPlain(),-9,-11);if(wr>0){const n=Math.ceil(wr*7);g.fillStyle='#3f8f5f';g.fillRect(-2,-4,n,1);if(wr<1)g.fillRect(-2+n-1,-4+(Math.floor(a*14)%3-1)*.5,1,1)}g.restore()}}
+  if(a>2.05&&a<2.8){const u=(a-2.05)/.75,v=Math.sin(u*Math.PI);g.globalAlpha=v*.9;R(bx-17-v*3,by-23-v*3,36+v*6,46+v*6,'#fffaf0');g.globalAlpha=v;for(let i=0;i<10;i++){const an=i/10*TAU+.3,d=26+u*32;R(bx+Math.cos(an)*d,by+Math.sin(an)*d,2,2,i%2?'#ffd27a':'#ffffff')}}
+  // えんぴつ: 先っぽが、いま書いているところに来る
+  const px0=st.px??LW+20,py0=st.py??by,pr0=st.pr??0,go=sm((a-2.35)/.75),fl=Math.max(0,a-5.5),wrt=wr>0&&wr<1,
+    tipX=bx-4+wr*14+(wrt?Math.sin(a*31)*1.4:0),tipY=by-7+(wrt?Math.sin(a*23)*2.4:0),PA=2.45,wx=tipX-Math.cos(PA)*17,wy=tipY-Math.sin(PA)*17,
+    dr=Math.atan2(Math.sin(PA-pr0),Math.cos(PA-pr0)),pw=a<2.35?0:go,idl=Math.min(a,2.35),hop=a>5.05&&a<5.5?Math.sin((a-5.05)/.45*Math.PI):0;
+  let px=(px0-idl*3)*(1-pw)+wx*pw,py=(py0+Math.sin(idl*2)*3)*(1-pw)+wy*pw-hop*7,pr=pr0-idl*.6*(1-pw)+dr*pw;
+  px+=fl*fl*34+fl*8;py-=fl*fl*30+fl*12;pr+=fl*2.6;
+  // 消しゴム: 下で見守って、いっしょに飛んでいく
+  const ex0=e0.x??-30,ey0=e0.y??by,er0=e0.rot%TAU,w2=sm((a-.6)/1.8),f2=Math.max(0,a-5.75),rx=bx-8,ry=by+36+Math.sin(a*2.4)*2-hop*6,
+    ex=ex0+(rx-ex0)*w2+f2*f2*32+f2*8,ey=ey0+(ry-ey0)*w2-f2*f2*34-f2*12,er=(er0>Math.PI?er0-TAU:er0)*(1-w2)+Math.sin(a*2)*.1*w2+f2*2.2;
+  g.globalAlpha=1;if(ex<LW+20&&ey>-20)spin(erSp(),ex,ey,er);
+  if(px<LW+24&&py>-24)spin(pcSp(),px,py,pr);
+  if(wrt&&Math.floor(a*20)%3===0)R(tipX+Math.sin(a*50)*3,tipY+4+a*9%5,1,1,'#6a6480'); // しんの粉
+  for(const[f,X,Y]of[[fl,px,py],[f2,ex,ey]])if(f>0&&f<1.7)for(let j=1;j<6;j++){const t=Math.max(0,f-j*.07),dx=f*f*33+f*8-t*t*33-t*8,dy=f*f*32+f*12-t*t*32-t*12;g.globalAlpha=.7*(1-j/6);R(X-dx,Y+dy,1+(j%2),1+(j%2),j%2?'#ffd27a':'#fff4e0')}
+  g.globalAlpha=1;
+}
+let bandC=null,diaT0=-1e9;
+// 景色の切り替わり(2026-12-21 ユーザーと決定)。前後の絵が重なって見えないように、前の絵を先に消す
+// ・前の帯の絵は、55階から15階ぶんで下へ消える
+// ・次の絵は、70階から30階ぶんかけて、上からじわじわ下りてきて濃くなる(のびるほど近づくのが楽しみになる)
+// ・200→300は、250階からえんぴつ、270階からノートのページが加わる(deskArt)。着くとページが1冊の日記帳になる(bookBurst)。そのあと、日記帳が下から1冊ずつ上がってくる(diaT0)(2026-12-22 ユーザーの案)
+// ・300→400は、着いたときに日記帳が開いて文字がこぼれ、画面の下へ落ちる(noteBurst)。そのあと、文字が下から1つずつ上がってくる(kanT0)
+// ・500→600は、流星群だけが先に下りてくる。紙ひこうきは600階に着いてから、右から1機ずつ入ってくる(plT0)(2026-12-22 ユーザーと決定)
+// ・銀河とクラゲは、うすくしない。空の同じ場所にいて、校舎が伸びるぶんだけ下がって見え、画面の下へ出ていく(gxY・jlY)(2026-12-22 ユーザーの案)
+//   銀河: 700階で上のほう、800階で画面の外。クラゲ: 777階のフィーバーで早く着きすぎないように遅らせて、830階で全体が見え、910階で画面の外
+// ・800→900は、地球が自分でせり上がる
+const flowY=(f,f0,y0,f1,y1,mn)=>{const v=(y1-y0)/(f1-f0);return Math.round(y0+(f-f0)*(f<f0?Math.max(v,mn):v))}; // f0階でy0、f1階でy1。mn=画面が低いときも、出てくるのが早くなりすぎないための速さ
+const gxY=f=>flowY(f,700,54,800,LH+46,3.3), jlY=f=>flowY(f,830,60,910,LH+44,4.7);
+let bdB=-1,bdT=-99,kanT0=-1e9,plT0=-1e9;const NBL=22; // plT0=600階に着いた時
 function bandArt(dt){
-  const b=Math.min(9,Math.floor(infC/100)),k=infC-b*100,L=[];
-  if(BORD[b]>=2)L.push([b,k,1]);
-  if(b<9&&k>70&&BORD[b+1]>=2&&BORD[b+1]<9){const p=clamp((k-70)/30,0,1),e=1-(1-p)**2;L.push([b+1,k-100,Math.min(1,p*3),-(1-e)*LH*.6])} // 地球が下からせり上がるのと逆に、上から下りてくる(地球は自分でせり上がるので入れない)
-  if(b>2&&k<25&&BORD[b-1]>=2)L.push([b-1,k+100,1-clamp(k/25,0,1)]);
+  const b=Math.min(9,Math.floor((infC+.02)/100)),k=Math.max(0,infC-b*100),L=[]; // infC は次の階へなめらかに近づくので、着くまぎわで着いたことにする
+  if(b!==bdB){const go=b===4&&bdB===3&&!document.hidden&&!calm;const go3=b===3&&bdB===2&&!document.hidden&&!calm;bdT=go||go3?clock:-99;if(go3){const d=tchS.desk;if(d){d.px=d.x;d.py=d.y;d.pr=d.rot}}diaT0=go3?clock+6.5:-1e9;kanT0=go?clock+8:-1e9;plT0=b===6&&bdB===5&&!document.hidden&&!calm?clock:-1e9;bdB=b}
+  if(b===4&&clock-bdT<NBL)noteBurst(clock-bdT);if(b===3&&clock-bdT<JT)bookBurst(clock-bdT);
+  if(BORD[b]>=2&&b!==7&&b!==8){const q=b<7&&b!==3&&b!==2?clamp((k-55)/15,0,1):0;if(q<1)L.push([b,k,1-q,calm?0:q*q*LH*.35])}
+  if(b<6&&b!==3&&b!==2&&k>70&&BORD[b+1]>=2){const p=clamp((k-70)/30,0,1),e=1-(1-p)**2;L.push([b+1,k-100,Math.min(1,p*3),-(1-e)*LH*.6])}
+  if(b>5&&infC<800&&gxY(infC)>-46)L.push([7,infC-700,1]);if(b>6&&jlY(infC)>-150&&jlY(infC)<LH+64)L.push([8,infC-800,1]);
   for(const[bb,kk,a,dy=0]of L){const oy=Math.round(dy);if(a>=1&&!oy){bandOne(dt,bb,kk);continue}if(a<=0)continue;
     if(!bandC||bandC.width!==LW||bandC.height!==LH){bandC=document.createElement('canvas');bandC.width=LW;bandC.height=LH}
     const old=g,n0=tchL.length;g=bandC.getContext('2d');g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.clearRect(0,0,LW,LH);bandOne(dt,bb,kk);g=old;
     for(let i=n0;i<tchL.length;i++)tchL[i].y+=oy; // さわれる場所も、ずらしたぶん動かす
     g.globalAlpha=a;g.drawImage(bandC,0,oy);g.globalAlpha=1}
 }
+const nkShut=()=>sprite('nikki',18,22,q=>{q(3,0,15,22,'#3f8f5f');q(3,0,15,1,'#5fb07f');q(16,0,2,22,'#2c6a45');q(6,5,9,5,'#fff4e0');q(7,7,7,1,'#3f8f5f');q(3,21,15,1,'#2c6a45');for(let y=2;y<21;y+=4){q(0,y,4,2,'#d8d8e8');q(0,y,1,2,'#9a9ab0')}}),
+  nkOpen=()=>sprite('nikkiO',34,22,q=>{q(0,0,34,22,'#3f8f5f');q(2,1,14,20,'#fff4e0');q(18,1,14,20,'#f4e9d4');for(let y=4;y<19;y+=3){q(4,y,10,1,'#c9d4ee');q(20,y,10,1,'#c9d4ee')}q(5,6,6,1,'#7a6aa0');q(21,9,8,1,'#e07a8a');q(22,13,5,1,'#7a6aa0');for(let y=2;y<21;y+=4){q(15,y,4,2,'#d8d8e8');q(15,y,1,2,'#9a9ab0')}}),
+  nkBlank=()=>sprite('nikkiE',34,22,q=>{q(0,0,34,22,'#3f8f5f');q(2,1,14,20,'#fff4e0');q(18,1,14,20,'#f4e9d4');for(let y=2;y<21;y+=4){q(15,y,4,2,'#d8d8e8');q(15,y,1,2,'#9a9ab0')}}); // 日記帳: とじた / ひらいた / 文字が出ていったあと
+// 400階: 浮かんでいた3冊の日記帳がゆっくり集まって開き、文字がこぼれて下へ落ちる。空になったノートも、あとから落ちる。a=着いてからの秒数
+function noteBurst(a){
+  const T=bdT,hs=v=>{v=Math.sin(v*91.3)*43758.5;return v-Math.floor(v)},sm=u=>u*u*(3-2*u),NL=7,GP=.32,Y1=Math.min(LH*.42,96);
+  for(let i=0;i<3;i++){
+    const v=T*.06+i/3,cyc=Math.floor(v),x0=Math.round(LW*(.15+hs(i+3+cyc*.7)*.7))+Math.sin(T+i)*6,y0=LH+20-(v%1)*(LH+50),
+      m=sm(clamp(a/2.2,0,1)),x1=cx+[-64,2,64][i],y1=Y1+[2,-12,-4][i],op=2.3+i*.35,la=op+.5+NL*GP,f=Math.max(0,a-la-.9-i*.3),
+      r0=(T*.9+i*2)%TAU,nx=x0+(x1-x0)*m,ny=y0+(y1-y0)*m+Math.sin(a*1.8+i)*2*m,q=a-op,was=(tchS.dia[i+':'+cyc]||{}).o;
+    const y=ny-Math.min(f,.5)*(1-Math.min(f,.5))*20+f*f*26,rot=(i-1||.5)*f*.7;
+    if(y<LH+24){g.globalAlpha=1;if(q<0&&!was)spin(nkShut(),nx,y,(r0>Math.PI?r0-TAU:r0)*(1-m));else spin(a<la?nkOpen():nkBlank(),nx+Math.sin(f*2.2)*5,y,rot,q<.28&&!was?.6+q/.28*.4:1)}
+    for(let j=0;j<NL;j++){const e=a-op-.4-j*GP;if(e<=0)continue;const h=hs(i*17.3+j*3.1),d=(j*3%7)/3-1,
+        y=y1-8-30*e+(e<2?34*e*e:136+136*(e-2))+j%2*4,x=x1+d*(8+Math.min(e,2.4)*13)+Math.sin(e*1.7+j)*3*Math.min(1,e); // ふわっと上がってから、ひらひら落ちる(速さは途中から一定)
+      if(y>LH+12)continue;g.globalAlpha=Math.min(1,e*4)*(.8+h*.2);ptext(KANA[Math.floor(hs(i*5.7+j*9.1+cyc)*KANA.length)],x,y,['#dff1ff','#ffe9f4','#fff4d0'][j%3])}
+  }g.globalAlpha=1;
+}
+// UFO: 400〜700階台で、前の絵が消えて次の絵が来るまでの階(57〜89階)に、ときどき出る。変な軌道で数秒で通り抜ける。ふだんはゆっくり。ピタッと止まったあとや、前触れなしに、変な方向へキュンと動く(ときどき連続)。さわると小さく跳ね、連打すると爆発する(2026-12-22 ユーザーの案)
+let uf=null,ufN=2,ufX=null;const UFT=12; // UFT=爆発するまでの連打の回数
+const ufSp=n=>sprite('ufo'+n,17,9,q=>{q(6,0,5,1,'#bfeaff');q(5,1,7,1,'#bfeaff');q(4,2,9,2,'#8fcdf0');q(6,1,2,2,'#ffffff');q(2,4,13,1,'#f0eeff');q(0,5,17,1,'#cfcaea');q(1,6,15,1,'#9d96c8');q(4,7,9,1,'#6f689f');q(6,8,5,1,'#554d85');for(let i=0;i<4;i++)q(2+i*4,5,1+(i%3?1:0),1,n===3||(i+n)%3===0?['#ffd24a','#ff6f94','#4fe0b8','#ffd24a'][i]:'#5d5590')});
+// 爆発: 昔の横スクロールのアーケードゲームのような、骨太の火の玉。火の玉が次々にふくらんで重なり、黄→だいだい→赤→黒い煙に変わる。UFOがいた所だけで短く終わり、破片は飛ばさない(大きすぎたため)
+function ufoBang(x,y){
+  const P=[{x:0,y:0,d:0,r:9,l:.95}];for(let i=0;i<15;i++){const a=i*2.4+rnd(-.3,.3),m=3+i*.55;P.push({x:Math.cos(a)*m,y:Math.sin(a)*m*.8-i*.35,d:.03+i*.026,r:rnd(4,6.6),l:rnd(.7,1.05)})}
+  ufX={x,y,t:clock,P};
+}
+function ufoBoom(){
+  const B=ufX,T=(clock-B.t)*1.8;if(T>1.5||T<0){ufX=null;return}
+  const L=B.P.map(p=>{const u=(T-p.d)/p.l;return u<=0||u>=1?null:{u,x:B.x+p.x*(1+u*.25),y:B.y+p.y*(1+u*.25)-u*u*6,R:p.r*(1-(1-Math.min(1,u*3.6))**2)}}).filter(Boolean),dd=(q,x,y,c)=>{const n=Math.round(q);if(n>=1)disc(x,y,n,c)},cut=(u,a,b)=>1-clamp((u-a)/(b-a),0,1);
+  g.globalAlpha=1;
+  for(const p of L)if(p.u>.42)dd(p.R*cut(p.u,.72,1)+1,p.x,p.y,'#241c30'); // 煙(ふち→かげ→明るい面)
+  for(const p of L)if(p.u>.42)dd(p.R*cut(p.u,.72,1),p.x,p.y,'#453a50');
+  for(const p of L)if(p.u>.46)dd(p.R*.62*cut(p.u,.68,.95),p.x-p.R*.24,p.y-p.R*.28,'#6f627c');
+  for(const p of L)if(p.u<.62)dd(p.R*cut(p.u,.42,.62)+1,p.x,p.y,'#4a1218'); // 火(ふち→赤→だいだい→黄→白)
+  for(const p of L)if(p.u<.62)dd(p.R*cut(p.u,.42,.62),p.x,p.y,'#c8361c');
+  for(const p of L)if(p.u<.52)dd(p.R*.8*cut(p.u,.26,.52),p.x-p.R*.1,p.y-p.R*.12,'#ff7a1a');
+  for(const p of L)if(p.u<.42)dd(p.R*.6*cut(p.u,.16,.42),p.x-p.R*.16,p.y-p.R*.2,'#ffc83a');
+  for(const p of L)if(p.u<.28)dd(p.R*.42*cut(p.u,.06,.28),p.x-p.R*.2,p.y-p.R*.24,'#fffbe0');
+  if(T<.12){disc(B.x,B.y,11,'#ffffff');for(let i=0;i<8;i++){const a=i/8*TAU+.2;for(let j=10;j<19;j+=2)R(B.x+Math.cos(a)*j-1,B.y+Math.sin(a)*j-1,j<15?2:1,j<15?2:1,'#fff4c0')}} // はじめの光
+  for(let i=0;i<12;i++){const v=T/(.35+i%5*.07);if(v>=1)continue;const a=i*2.399,m=(1-(1-v)**2)*(12+i%5*2);R(B.x+Math.cos(a)*m,B.y+Math.sin(a)*m*.85+v*v*3,i%3?1:2,1,v<.4?'#fff4c0':v<.7?'#ffc83a':'#e0561c')} // 火の粉
+}
+function ufo(dt){
+  if(ufX)ufoBoom();
+  if(calm)return;const b=Math.floor(infC/100),k=infC%100,on=b>=4&&b<8&&k>=57&&k<90,d=Math.min(dt,.05),hi=Math.max(84,Math.min(gy-126,170));
+  if(!uf){if(!on){ufN=rnd(1,4);return}if((ufN-=d)>0)return;const p1=rnd(.2,.42);
+    uf={p:0,D:rnd(5.2,6.8),s:Math.random()<.5?1:-1,y0:rnd(66,hi),dy:rnd(-26,26),A:rnd(10,20),B:rnd(4,8),C:rnd(10,20),f:rnd(1.2,2),e:rnd(2.2,3.2),h:-9,n:0,st:Math.random()<.6?[p1,p1+rnd(.25,.4)]:[p1+.1],w:0,ds:null,c:0,z:rnd(.8,2.2)}}
+  const u=uf,a=clock-u.h;
+  const at=p=>{const w=Math.max(0,Math.sin(p*Math.PI))**1.8,q=-12+p*(LW+24)+Math.sin(p*TAU*u.e)*u.C*w;return[u.s>0?q:LW-q,u.y0+u.dy*p+(Math.sin(p*TAU*u.f)*u.A+Math.sin(p*TAU*u.e*1.7+1)*u.B)*w]},
+    of=()=>{if(!u.ds)return[0,0];const z=1-(1-clamp(u.ds.t/.2,0,1))**3,m=(1-u.p)/(1-u.ds.p);return[(u.ds.x0+(u.ds.x-u.ds.x0)*z)*m,(u.ds.y0+(u.ds.y-u.ds.y0)*z)*m]};
+  if(a>=.45){ // さわられているあいだは、その場で待つ
+    const dash=()=>{const[X,Y]=at(u.p),[ox,oy]=of();let vx=0,vy=0;for(let i=0;i<30;i++){const r=rnd(32,64),t=rnd(0,TAU);vx=Math.cos(t)*r;vy=Math.sin(t)*r*.8;const x=X+ox+vx,y=Y+oy+vy;if(x>16&&x<LW-16&&y>54&&y<hi+14)break}u.ds={x0:ox,y0:oy,x:ox+vx,y:oy+vy,t:0,p:u.p,r:vx}}; // 変な方向へキュン
+    if(u.w>0){if((u.w-=d)<=0){dash();u.c=Math.random()<.45?1+(Math.random()<.4):0}} // 止まったあとは、ときどき2〜3回つづけて動く
+    else if(u.ds&&u.ds.t<.28){u.ds.t+=d;if(u.ds.t>=.26&&u.c>0){u.c--;dash()}}
+    else{u.p+=d/u.D;if(u.st.length&&u.p>=u.st[0]){u.st.shift();u.w=rnd(.45,.95)}
+      else if((u.z-=d)<=0){u.z=rnd(1,2.8);if(u.p>.08&&u.p<.86){dash();u.c=Math.random()<.2?1:0}}} // 止まらずに、前触れなく動くこともある
+    if(u.p>=1){uf=null;ufN=rnd(10,22);return}}
+  const[X,Y]=at(u.p),[ox,oy]=of(),x2=at(Math.min(1,u.p+.01))[0],go=u.ds&&u.ds.t<.28&&u.w<=0,still=u.w>0||a<.45,sh=a<.45&&u.n>1?Math.sin(clock*70)*Math.min(2.8,u.n*.27):0, // 連打されるほど、ぶるぶるふるえる
+    hop=a<.32?Math.sin(a/.32*Math.PI)*7:a<.5?Math.sin((a-.32)/.18*Math.PI)*2:0,x=X+ox+sh,y=Y+oy-hop+(still?Math.sin(clock*9)*.6:0),hot=a<.45&&u.n>=UFT-4;
+  if(go&&u.ds.t>0)for(let i=1;i<5;i++){const t=u.ds.t;u.ds.t=Math.max(0,t-i*.03);const[bx,by]=of();u.ds.t=t;g.globalAlpha=.4-i*.08;R(X+bx-5,Y+by,10,2,'#bfeaff')} // 動いたあとの光の筋
+  g.globalAlpha=hot?.34:.15+(a<.5?.1:0);disc(x,y,11,hot?'#ff9a8a':'#bfeaff');g.globalAlpha=1;
+  spin(ufSp(a<.5?3:Math.floor(clock*7)%3),x,y,go?clamp(u.ds.r*.008,-.45,.45):still?0:clamp((x2-X)*.1,-.32,.32));
+  tReg(x,y,17,()=>{u.n=clock-u.h<.7?u.n+1:1;u.h=clock;
+    if(u.n>=UFT){ufoBang(x,y);uf=null;ufN=rnd(14,26)}
+    else tBurst(x,y+2,5,{v:16,vy:6,gr:30,life:.5,cols:['#ffe27a','#ff9ab0','#9ff0d8']})});
+}
 function bandOne(dt,b,k){
   const A=BORD[b],T=calm?0:clock,md=calm?0:dt,y0=Math.round(14+k*1.4),hs=v=>{v=Math.sin(v*91.3)*43758.5;return v-Math.floor(v)};
   if(A===2){ // 宇宙クラゲ: 学校の右に、大きな星くずクラゲと小さな群れ。かさはタップするまで動かない
-    const J=tchS.jel||(tchS.jel={sc:-9}),a=clock-J.sc,X=Math.round(Math.min(LW-34,cx+108)),Y=Math.round(y0+24),B=jlBuf(),
+    const J=tchS.jel||(tchS.jel={sc:-9}),a=clock-J.sc,X=Math.round(Math.min(LW-34,cx+108)),Y=jlY(b*100+k),B=jlBuf(),
       wob=a<1.4?Math.sin(a*14)*Math.exp(-a*3.2):0,fl=a<1.2?1-a/1.2:0; // 触ると、ぷにっ
     if(a<1.5||Math.abs(T-B.bt)>=.066){B.bt=T;B.big.o.g.clearRect(0,0,300,340);jlDraw(B.big.o,150,70,T,34,.6,1+wob*.22,1-wob*.2,fl,-.6,0,0,3)} /* 大きなクラゲは1秒に15回だけ描き直す(さわった直後はなめらかに) */
     const smN=Math.abs(T-B.st)>=.1;if(smN)B.st=T; /* 小さな群れの形は1秒に10回 */
@@ -974,17 +1173,17 @@ function bandOne(dt,b,k){
       const dx=px-X,dy=py-Y,dl=Math.hypot(dx,dy)||1;px+=dx/dl*sc;py+=dy/dl*sc;
       const sm=B.sm[i];if(smN){sm.o.g.clearRect(0,0,24,26);jlSmall(sm.o,12,8,T,i,SC[i%4],.6)}
       g.save();g.translate(Math.round(px),Math.round(py));g.rotate(.12+Math.sin(T*.9+i)*.12);g.drawImage(sm.c,-12,-8);g.restore()}
-    g.globalAlpha=1;tReg(X,Y,44,()=>{if(clock-J.sc>.6){J.sc=clock;tBurst(X,Y,12,{v:22,vy:-6,gr:-4,life:1.4,cols:JSD,kind:'star'})}})}
+    g.globalAlpha=1;tReg(X,Y,44,()=>{if(clock-J.sc>1.4){J.sc=clock;tBurst(X,Y,12,{v:22,vy:-6,gr:-4,life:1.4,cols:JSD,kind:'star'})}})}
   else if(A===3){ // 消しゴム: 白いからだに青い紙のカバー。くるくる回りながら横切る
-    const c=sprite('eraser',26,12,q=>{q(1,0,24,12,'#e9e6f4');q(0,1,26,10,'#e9e6f4');q(1,10,24,1,'#c9c4dc');q(9,0,16,12,'#3f6fc4');q(9,1,16,2,'#5f8fe0');q(9,8,16,3,'#1d2a52');q(12,4,10,3,'#fff4e0');q(13,5,2,1,'#3f6fc4');q(17,5,3,1,'#3f6fc4');q(2,2,2,2,'#ffffff')});
+    const c=erSp();deskArt(dt,k,T,md);
     const e=tchS.er,a=tAge('er'),m=LW+60,X=(((T*14+e.off)%m)+m)%m-30,y=y0+24+Math.sin(T*1.3)*8-(a<.7?Math.sin(a/.7*Math.PI)*12:0);
-    e.rot+=(a<1.5?-9*(1-a/1.5)+2.2*(a/1.5):2.2)*md;spin(c,X,y,e.rot); // はじかれると、ぴょんと跳ねて逆回転
+    e.rot+=(a<1.5?-9*(1-a/1.5)+2.2*(a/1.5):2.2)*md;e.x=X;e.y=y;spin(c,X,y,e.rot); // はじかれると、ぴょんと跳ねて逆回転
     tReg(X,y,18,()=>{e.off-=16;TCH.er=clock;tBurst(X,y,14,{v:30,vy:-15,gr:60,life:1,cols:['#e9e6f4','#c9c4dc','#b8b0d0']})})}
   else if(A===4){ // 大きな銀河: 2本のうでが回り、ところどころに窓の灯り
-    const X=LW-50,y=y0+40,ta=tAge('gx'),fl=ta<1.4?1-ta/1.4:0;tchS.gx+=(.12+(ta<2.5?Math.exp(-ta*1.6)*3:0))*md;const rot=tchS.gx; // 触ると、回転が速くなって窓がいっせいに灯る
+    const X=LW-50,y=gxY(b*100+k),ta=tAge('gx'),fl=ta<1.4?1-ta/1.4:0;tchS.gx+=(.12+(ta<2.5?Math.exp(-ta*1.6)*3:0))*md;const rot=tchS.gx; // 触ると、回転が速くなって窓がいっせいに灯る
     g.globalAlpha=.18+fl*.15;disc(X,y,44,'#9fd8b4');g.globalAlpha=.3+fl*.2;disc(X,y,26,'#c8f0d8');g.globalAlpha=.75;disc(X,y,9,'#f4fff0');g.globalAlpha=1;
     for(let arm=0;arm<2;arm++)for(let i=0;i<70;i++){const a=rot+arm*Math.PI+i*.09,d=6+i*.55,px=X+Math.cos(a)*d,py=y+Math.sin(a)*d*.5,w=i%9===4;g.globalAlpha=Math.min(1,.85-i/110+(w?fl:0));R(px,py,w?2:1,w?2:1,w?(fl>0||(i+Math.floor(T*2))%4?'#ffd27a':'#fff4e0'):(i%3?'#bfe8cf':'#e8fff0'));if(w&&fl>0){g.globalAlpha=fl*.5;R(px-1,py-1,4,4,'#ffe9b0')}}g.globalAlpha=1;
-    tReg(X,y,40,()=>{TCH.gx=clock})}
+    tReg(X,y,40,()=>{if(tAge('gx')>2.5)TCH.gx=clock})}
   else if(A===5){ // 湯のみ(取っ手なし): コーヒーカップのように横にくるくる回りながら、ゆっくり通りすぎる。湯気は少し遅れてついてくる
     const pos=t=>[((t*7)%(LW+70))-35,y0+32+Math.sin(t*.7)*10];
     for(let i=6;i>=1;i--){const tt=T-i*.35,[px,py]=pos(tt);if(px<-25||px>LW+25)continue;const w=Math.sin(T*3+i)*2;g.globalAlpha=(1-i/7)*.75;R(px+w-1,py-15-i*3,3,2,'#fff4e0');R(px+w,py-17-i*3,2,1,'#ffffff')}g.globalAlpha=1;
@@ -999,14 +1198,13 @@ function bandOne(dt,b,k){
   else if(A===6){ // 50音(濁点・半濁点も)が浮かぶ。校舎の左右を通りやすく、ときどき真ん中もぷかぷか
     for(let i=0;i<9;i++){const sp=.025+hs(i+1)*.02,q=(T*sp+hs(i+7))%1,cyc=Math.floor(T*sp+hs(i+7)),u=hs(i*3.7+cyc),side=hs(i*5.3+cyc*1.9),
       fx=side<.18?.36+u*.28:side<.59?.03+u*.25:.72+u*.25,X=Math.round(LW*fx),y=Math.round(LH+10-q*(LH+30)+Math.sin(T*1.2+i*1.7)*4),key=i+':'+cyc,st=tchS.kana[key]||(tchS.kana[key]={ch:KANA[Math.floor(hs(i*13.1+cyc*7.3)*KANA.length)],sh:-9});
-      if(st.gone)continue;const sx=X+Math.sin(T*.8+i)*3,bz=clock-st.sh<.3?1:0; // 触ると、ブルルッとふるえて「゛」「゜」。それ以上は、ぽんっとはじける
+      if(st.gone||(T-kanT0)*sp<q)continue;const sx=X+Math.sin(T*.8+i)*3,bz=clock-st.sh<.3?1:0; // 触ると、ブルルッとふるえて「゛」「゜」。それ以上は、ぽんっとはじける
       g.globalAlpha=Math.min(1,Math.min(q,1-q)*5)*.8;ptext(st.ch,sx+(bz?Math.round((Math.random()-.5)*3):0),y+(bz?Math.round((Math.random()-.5)*2):0),['#dff1ff','#ffe9f4','#fff4d0'][i%3]);
-      tReg(sx,y,11,()=>{const d=DAKU.indexOf(st.ch),h=HANDA.indexOf(st.ch);if(d>=0&&d%2===0){st.ch=DAKU[d+1];st.sh=clock}else if(h>=0&&h%2===0){st.ch=HANDA[h+1];st.sh=clock}else{st.gone=1;tBurst(sx,y,12,{v:28,life:.7,cols:['#fff4e0','#ffd27a','#dff1ff'],kind:'star'})}})}g.globalAlpha=1;
+      tReg(sx,y,11,()=>{if(clock-st.sh<.3)return;const d=DAKU.indexOf(st.ch),h=HANDA.indexOf(st.ch);if(d>=0&&d%2===0){st.ch=DAKU[d+1];st.sh=clock}else if(h>=0&&h%2===0){st.ch=HANDA[h+1];st.sh=clock}else{st.gone=1;tBurst(sx,y,12,{v:28,life:.7,cols:['#fff4e0','#ffd27a','#dff1ff'],kind:'star'})}})}g.globalAlpha=1;
     const ks=Object.keys(tchS.kana);if(ks.length>60)for(const x of ks.slice(0,30))delete tchS.kana[x]}
   else if(A===7){ // リングつきの日記帳が、回りながら上へ。はじめは閉じていて、タップで開き、もう一度タップで閉じる
-    const c=sprite('nikki',18,22,q=>{q(3,0,15,22,'#3f8f5f');q(3,0,15,1,'#5fb07f');q(16,0,2,22,'#2c6a45');q(6,5,9,5,'#fff4e0');q(7,7,7,1,'#3f8f5f');q(3,21,15,1,'#2c6a45');for(let y=2;y<21;y+=4){q(0,y,4,2,'#d8d8e8');q(0,y,1,2,'#9a9ab0')}}),
-      o=sprite('nikkiO',34,22,q=>{q(0,0,34,22,'#3f8f5f');q(2,1,14,20,'#fff4e0');q(18,1,14,20,'#f4e9d4');for(let y=4;y<19;y+=3){q(4,y,10,1,'#c9d4ee');q(20,y,10,1,'#c9d4ee')}q(5,6,6,1,'#7a6aa0');q(21,9,8,1,'#e07a8a');q(22,13,5,1,'#7a6aa0');for(let y=2;y<21;y+=4){q(15,y,4,2,'#d8d8e8');q(15,y,1,2,'#9a9ab0')}});
-    for(let i=0;i<3;i++){const v=T*.06+i/3,q=v%1,cyc=Math.floor(v),X=Math.round(LW*(.15+hs(i+3+cyc*.7)*.7)),y=Math.round(LH+20-q*(LH+50)),key=i+':'+cyc,st=tchS.dia[key],op=!!(st&&st.o),ot=st?clock-st.t:99,dx=X+Math.sin(T+i)*6;
+    const c=nkShut(),o=nkOpen();
+    for(let i=0;i<3;i++){const v=T*.06+i/3,q=v%1,cyc=Math.floor(v),X=Math.round(LW*(.15+hs(i+3+cyc*.7)*.7)),y=Math.round(LH+20-q*(LH+50)),key=i+':'+cyc,st=tchS.dia[key],op=!!(st&&st.o),ot=st?clock-st.t:99,dx=X+Math.sin(T+i)*6;if((T-diaT0)*.06<q)continue; // 300階の演出のあと、下から1冊ずつ上がってくる
       if(op)spin(o,dx,y,ot<.15?0:Math.sin(T*.8+i)*(ot<2.2?.15:.5),ot<.15?.6+ot/.15*.4:1); // 触ると、ぱかっと開いて、星とハートがこぼれる
       else if(ot<.15)spin(o,dx,y,0,1-ot/.15*.4);else spin(c,dx,y,T*.9+i*2); // もう一度触ると、開くときの逆で閉じる
       tReg(dx,y,16,()=>{const s=tchS.dia[key];if(s&&clock-s.t<.15)return;if(s&&s.o){tchS.dia[key]={o:0,t:clock};return}tchS.dia[key]={o:1,t:clock};tBurst(dx,y-4,12,{v:22,vy:-18,gr:25,life:1.4,cols:['#ffd27a','#ff9ab8','#fff4e0','#ff7a9a'],kind:'star'});tBurst(dx,y-4,5,{v:16,vy:-20,gr:20,life:1.6,cols:['#ff7a9a','#ff9ab8'],kind:'heart'})})}
@@ -1014,13 +1212,16 @@ function bandOne(dt,b,k){
   else if(A===8){ // 流星群にまじって、紙ひこうきがゆらりと飛んでいく(どちらも右上から左下へ)
     const fa=1,DX=-120,DY=80,DL=Math.hypot(DX,DY),UX=DX/DL,UY=DY/DL,cx=LW/2,cy=LH*.38;
     for(let i=0;i<7;i++){const sp=.3+hs(i+3)*.25,v=T*sp+hs(i+11),q=v%1,c=Math.floor(v),big=hs(i*7+c)>.9,
-      x0=LW*.2+hs(i*3.1+c)*LW,y0m=-20+hs(i*5.7+c)*LH*.45,L=big?26:14,x=x0+q*DX,y=y0m+q*DY;if(q>.7)continue;const a=Math.sin(q/.7*Math.PI)*fa;
-      for(let m=0;m<L;m++){g.globalAlpha=a*(1-m/L)*(big?.95:.8);const w=m<L*.4?2:1;R(x+m*1.5,y-m,w,w,m<2?'#ffffff':big?'#ffe7a0':'#bcd4ff')} // 頭のほうは太く
-      g.globalAlpha=a*(big?.5:.3);R(x-1,y-1,big?4:3,big?4:3,'#fff4d0')}g.globalAlpha=1;
+      x0=LW*.2+hs(i*3.1+c)*LW,y0m=-20+hs(i*5.7+c)*LH*.45,L=big?26:14,x=x0+q*DX,y=y0m+q*DY;if(q>.7)continue;const a=Math.sin(q/.7*Math.PI)*fa,
+      u=hs(i*4.3+c*2.7)<.115?(q-.18-hs(i+c*1.3)*.17)/sp:-1,kr=u<0?0:u<.06?u/.06:u<.2?1:Math.max(0,1-(u-.2)/.45); // ときどき、一瞬だけ強く光って、すぐ戻る
+      for(let m=0;m<L;m++){g.globalAlpha=Math.min(1,a*(1-m/L)*(big?.95:.8)+kr*(1-m/L)*.6);const w=m<L*.4?2:1;R(x+m*1.5,y-m,w,w,m<2?'#ffffff':big?'#ffe7a0':'#bcd4ff')} // 頭のほうは太く
+      g.globalAlpha=a*(big?.5:.3);R(x-1,y-1,big?4:3,big?4:3,'#fff4d0');
+      if(kr>0){const n=Math.round(3+kr*6),X=Math.round(x),Y=Math.round(y);g.globalAlpha=kr*.35;disc(X,Y,Math.round(3+kr*4),'#cfe2ff');g.globalAlpha=kr;R(X-n,Y,n*2+1,1,'#ffffff');R(X,Y-n,1,n*2+1,'#ffffff');R(X-1,Y-1,3,3,'#ffffff')}}g.globalAlpha=1;
     const span=Math.hypot(LW,LH)+120,base=Math.atan2(UY,-UX);
     const LD=2.4,ss=u=>u*u*(3-2*u); // 宙返りは2.4秒。はじめと終わりをゆっくりにして、ふだんの飛び方へなめらかにもどす
-    [[3.5,55,4,.5,.7,4.4],[5.5,-45,5,.65,1.05,2.1],[8,10,6,.8,1.6,0]].forEach((p,pi)=>{const[sp,off,amp,f,sc,ph]=p,lt=tchS.pl[pi]??-99, // 触ると、くるっと宙返り
-        pos=(t,lp=1)=>{const d=(t*sp+ph*53)%span,w=Math.sin(t*f+ph)*amp+Math.sin(t*f*2.3)*amp*.3;let x=cx-UX*span/2-UY*off+d*UX-UY*w,y=cy-UY*span/2+UX*off+d*UY+UX*w;const la=t-lt;if(lp&&la>=0&&la<LD){const th=ss(la/LD)*Math.PI*2,r=8+sc*4;x+=Math.sin(th)*r*UX;y+=Math.sin(th)*r*UY-(1-Math.cos(th))*r}return[x,y]},
+    if(k>=-.02)[[3.5,55,4,.5,.7,4.4],[5.5,-45,5,.65,1.05,2.1],[8,10,6,.8,1.6,0]].forEach((p,pi)=>{const[sp,off,amp,f,sc,ph]=p,lt=tchS.pl[pi]??-99, // 触ると、くるっと宙返り
+        d0=(cx-UX*span/2-UY*off-LW-6-sc*9)/-UX,in0=plT0>0?d0-(plT0+[9,4.5,.3][pi])*sp:ph*53, // 着いたら、右の画面のすぐ外から、大きいのから順に入ってくる
+        pos=(t,lp=1)=>{const d=(((t*sp+in0)%span)+span)%span,w=Math.sin(t*f+ph)*amp+Math.sin(t*f*2.3)*amp*.3;let x=cx-UX*span/2-UY*off+d*UX-UY*w,y=cy-UY*span/2+UX*off+d*UY+UX*w;const la=t-lt;if(lp&&la>=0&&la<LD){const th=ss(la/LD)*Math.PI*2,r=8+sc*4;x+=Math.sin(th)*r*UX;y+=Math.sin(th)*r*UY-(1-Math.cos(th))*r}return[x,y]},
         [x,y]=pos(T),[x2,y2]=pos(T+.05),[nx,ny]=pos(T,0),[nx2,ny2]=pos(T+.05,0),la=T-lt,loop=la>=0&&la<LD;if(Math.hypot(x2-x,y2-y)>20)return;
       const angN=base+(Math.atan2(ny2-ny,-(nx2-nx))-base)*.45+Math.sin(T*1.7+ph)*.06;let ang=angN; // ふだんの向き
       if(loop){const angL=Math.atan2(y2-y,-(x2-x)),d=Math.atan2(Math.sin(angL-angN),Math.cos(angL-angN));ang=angN+d*Math.min(1,la/.3,(LD-la)/.6)} // 宙返りの向きへ、出入りはなめらかに
@@ -1048,16 +1249,16 @@ function infGrow(dt){
 // ゾロ目の階で30秒のフィーバー。伸びる速さ5倍（3けたは10倍）、ほしが降る
 const FEV=30,FEVX=5,FEVB=10,HVY=2;let asa=0,fin=0;const still=()=>asa>0||fin>0; // フィーバーの残り(S.fv)は保存して、読みこみ直しても続きから
 const zoro=n=>n>10&&n<999&&/^(\d)\1+$/.test(n); // 11〜99と、111〜888
-function fever(i){if(S.ft){toast('いちばん上です。');return} /* 999階ではフィーバーしない(時間が進まないので終わらなくなる) */const ext=S.fv>0;if(!ext){S.fvN=0;S.fvF=Math.floor(S.il)}S.fv=FEV;S.fvX=i>99?FEVB:FEVX;nextF=.6;toast((i?'ゾロ目の'+i+'階　':'')+(i>99?'大':'')+(ext?'フィーバー延長！\nのこり時間が30秒に戻りました。伸びる速さ':'フィーバータイム！\n30秒間、伸びる速さ')+S.fvX+'倍。ほしも、どんどん降ってきます。');[523,659,784,1047,1319,1568].forEach((f,j)=>bp(f,.4,.06,'',j*.08));save()}
-// 777階から999階までのラストスパート。はじめの30秒は特大フィーバーで、そのあとも10〜15分で着くように伸びつづける
+function fever(i){if(S.ft){toast('いちばん上です。');return} /* 999階ではフィーバーしない(時間が進まないので終わらなくなる) */const ext=S.fv>0;if(!ext){S.fvN=0;S.fvF=Math.floor(S.il)}S.fv=FEV;S.fvX=i>99?FEVB:FEVX;nextF=.6;toast((i?'ゾロ目の'+i+'階　':'')+(i>99?'大':'')+(ext?'フィーバー延長！\nのこり時間が30秒に戻りました。のびる速さ':'フィーバータイム！\n30秒間、のびる速さ')+S.fvX+'倍。ほしも、どんどん降ってきます。');[523,659,784,1047,1319,1568].forEach((f,j)=>bp(f,.4,.04,'',j*.08));save()}
+// 777階から999階までのラストスパート(上限の階は、ゲームの中では言わない)。はじめの30秒は特大フィーバーで、そのあとも10〜15分で着くように伸びつづける
 const SPB=1,SPS=.2; // 1秒に何階ぶん多く伸びるか(はじめの30秒 / そのあと)
 let spT=0;
-function spurt(){S.ls=1;spT=30;if(!(S.fv>0)){S.fvN=0;S.fvF=Math.floor(S.il)}S.fv=FEV;S.fvX=FEVB;nextF=.6;queue=[];tt=0;toast('777階　ラストスパートフィーバー！\nここから999階まで、一気に駆けあがります。');[392,523,659,784,1047].forEach((f,j)=>bp(f,.9,.05,'',j*.12));save()}
+function spurt(){S.ls=1;spT=30;if(!(S.fv>0)){S.fvN=0;S.fvF=Math.floor(S.il)}S.fv=FEV;S.fvX=FEVB;nextF=.6;queue=[];tt=0;toast('777階　ラッキーセブンフィーバー！\nこの勢いなら、空の先まで行けそうです。');[392,523,659,784,1047].forEach((f,j)=>bp(f,.9,.05,'',j*.12));save()}
 function feverEnd(){S.fv=0;nextF=rnd(15,25);toast('フィーバーおわり\n'+(Math.floor(S.il)-S.fvF)+'階のびて、ほしを'+S.fvN+'個とりました。');[784,659,523].forEach((f,j)=>bp(f,.3,.05,'',j*.12))}
 const PTY=['#ff8fa5','#ffd27a','#9fe0d0','#8fb7ff','#d9a8ff'];
 const beat=()=>clock*2, swy=k=>calm||still()?0:Math.round(Math.sin(clock*TAU-k*.55)*(S.fv>0?4.2:2.4)*Math.min(1,(k+1)/4)), bob=()=>calm||still()?0:Math.round(2.6*(1-beat()%1)**2);
 const roofUp=()=>Math.round((infH-infC)*22)+bob(), roofX=()=>shk+swy(infH);
-// お祭りの空: 光の帯・花火・音符
+// お祭りの空: 光の帯・音符(花火は999階に着いてから、タップで上がる 2026-12-21)
 // ∞の朝。72階に着くと、しばらく夜が止まって朝日がのぼる
 const ASAC=['#2b2a6b','#5a4a9a','#a85f9c','#e57f86','#ffab7c','#ffd493'];
 function asaGo(){
@@ -1069,7 +1270,7 @@ function asaTick(dt){
   if(at(3.2)){toast('空のむこうが、明るくなってきました。');[262,330,392,523,659,784].forEach((f,j)=>bgm(f,3,.05,j*.55))}
   if(at(8))toast(S.inm>1?'朝です。この夜に来た、'+S.inm+'回目の朝です。':'朝です。\nこの夜に朝が来たのは、はじめてです。');
   if(at(9))[523,659,784,1047].forEach((f,j)=>bgm(f,3.5,.045,j*.5));
-  if(at(14.5)){asa=0;queue=[];ask('∞の朝',(S.inm>1?'ウサギは今日も、サングラスを外しました。\n':'ウサギがサングラスを外して、しばらくまぶしそうにしていました。\n')+'それから、また夜になりました。\n\n∞のしるしをもらいました（'+S.inm+'個）。\n終わらない夜では、2倍になるのがこれからずっと'+S.inm*10+'%早くなります。\n\n校舎にもどるか、もう一晩はじめると、花丸を'+S.inm+'個もらえます。'+(S.inm>1?'':'\n\n虹色の日記が届いています。\nれきしにも、1ページ増えました。'),'つづきの夜へ','',()=>{if(!S.bk)backup()});save()}
+  if(at(14.5)){asa=0;queue=[];ask('∞の朝',(S.inm>1?'ウサギは今日も、サングラスを外しました。\n':'ウサギがサングラスを外して、しばらくまぶしそうにしていました。\n')+'それから、また夜になりました。\n\n∞のしるしをもらいました（'+S.inm+'個）。\n終わらない夜では、2倍になるのがこれからずっと'+S.inm*10+'%早くなります。\n\n校舎に戻るか、もう一晩始めると、花丸を'+S.inm+'個もらえます。'+(S.inm>1?'':'\n\n虹色の日記が届いています。\nれきしにも、1ページ増えました。'),'つづきの夜へ','',()=>{if(S.inm===1)ask('∞の、その先','朝が終わっても、ウサギは空を見上げていました。\nページの数が∞になっても、校舎はまだのび続けています。\n\nこの空の先には、なにがあるのでしょう？','のぼる')});if(S.inm===1)bkDot();save()}
 }
 function asaSky(){
   const ez=q=>{q=clamp(q,0,1);return q*q*(3-2*q)},a=ez((asa-2)/6)*ez((14.5-asa)/1.4),y0=gy-30-ez((asa-3)/8)*78;
@@ -1085,11 +1286,15 @@ function finGo(){
 }
 // お礼の手紙。コレクションの「金色の日記」から、いつでも読みかえせる
 function letter(again){
-  S.lt=1;ask('ありがとう','999階です。ここが、この世界の一番高い場所です。\n\nあなたの日記は空を抜け、月を超え、遠い宇宙のこんな場所までやってきました。\n\nここまで遊んでくれてありがとう。\nお礼に、金色の日記をプレゼントします。\n\nまた明日。',again?'日記をとじる':'とじる');save();
+  S.lt=1;ask('ありがとう','999階です。ここが、この空のいちばん高い場所です。\n\nあなたの日記は雲を抜け、月を超え、遠い宇宙のこんな場所までやってきました。\n\nここまで遊んでくれてありがとう。\nお礼に、金色の日記をプレゼントします。\n\nでは、また明日。',again?'日記をとじる':'とじる');save();
 }
 // 記録の控えをすすめる。コードを出すまでは、∞に着くたびに出る
+// 記録の控えは、ポップアップを出さずに「きろく」に赤い点(S.bd)をつけて知らせ、押したときだけ聞く(2026-12-22 ユーザーの案)
+// つくのは、冬の校舎・終わらない夜・∞の朝にはじめて着いたときと、画面を1時間開いていたとき(裏に回っているあいだは数えない)
+let opS=0;function bkDot(){opS=0;S.bd=1;dotDraw()}
+setInterval(()=>{if(!document.hidden&&++opS>=3600){bkDot();save()}},1000);
 function backup(){
-  ask('記録を控えませんか','ここまでの記録は、この端末の中だけにあります。ブラウザのデータを消すと、いっしょに消えてしまいます。\n\n「引き継ぎコード」を控えておくと、もしものときも続きから遊べます。','コードを出す','あとで',()=>{S.bk=1;document.querySelector('[data-t=rec]').click();$('exp').click();$('exp').scrollIntoView({block:'end'});save()});
+  ask('記録を控えませんか','ここまでの記録は、この端末の中だけにあります。ブラウザのデータを消すと、いっしょに消えてしまいます。\n\n'+(S.bk?'前に控えた引き継ぎコードには、そのあとの分が入っていません。\n新しいコードを控えておくと、ここから続きを遊べます。':'「引き継ぎコード」を控えておくと、もしものときも続きから遊べます。'),'コードを出す','あとで',()=>{S.bk=1;tab('rec');sheet(true);$('exp').click();$('exp').scrollIntoView({block:'end'});save()});
 }
 function finTick(dt){
   const p=fin;fin+=dt;const at=t=>p<t&&fin>=t;
@@ -1112,19 +1317,72 @@ function finText(){
 // ∞に着いた夜が終わると、これまでに∞に着いた回数ぶんの花丸をもらえる(1晩に1回)
 function infPrize(){if(S.im!==1)return;S.im=2;S.hb+=S.inm;toast('∞に着いたごほうびに、花丸を'+S.inm+'個もらいました。');drawPt()}
 function nightStart(){S.ig=1;S.ft=fin=0;S.im=0;S.ls=0;spT=0;S.il=10*sv('jump');S.iL=Math.max(1,S.il-1.6)+Math.log10(2)*S.inm;S.iT=inf2();infC=infN=infH=Math.floor(S.il);grow=-1;S.fv=asa=combo=0;S.cu={};shower=0;fs=[]}
-function again(){ask('もう一晩はじめますか？','校舎は'+(sv('jump')?sv('jump')*10+'階':'いちばん下')+'にもどって、また夜がはじまります。\n最高の階と、ほしと、買ったものは残ります。\n\nもう一度∞に着くと、しるしがもらえます。'+(S.im===1?'\n\nいまはじめると、花丸を'+S.inm+'個もらえます。':''),'はじめる','まだ登る',()=>{infPrize();nightStart();toast('終わらない夜が、またはじまりました。');$('shop').scrollTop=0;ui();save()})}
-function party(hs){
-  if(S.fv>0){const q=clock*.7,m=Math.floor(q);g.globalAlpha=.34*Math.min(1,S.fv,FEV-S.fv+.1);g.fillStyle=lerp(PTY[m%5],PTY[(m+1)%5],q-m);g.fillRect(0,0,LW,LH);g.globalAlpha=1}
+function again(){ask('もう一晩始めますか？','校舎は'+(sv('jump')?sv('jump')*10+'階':'いちばん下')+'に戻って、また夜が始まります。\n最高の階と、ほしと、買ったものは残ります。\n\nもう一度∞に着くと、しるしがもらえます。'+(S.im===1?'\n\nいま始めると、花丸を'+S.inm+'個もらえます。':''),'はじめる','まだのぼる',()=>{infPrize();nightStart();toast('終わらない夜が、また始まりました。');$('shop').scrollTop=0;ui();save()})}
+// フィーバーの入り(2026-12-22 ユーザーの案)。色が画面の下からせりあがり、上の真ん中にミラーボールが下りてくる。くじらはサングラスをかけて、噴水がはげしくなる
+let fvU=0,fvP=false,fvE=-99,whO=0; // fvU=演出の進みぐあい(0〜1) fvE=前のフィーバーが終わった時刻 whO=くじらの出る時刻のずれ
+function fvStep(dt){
+  const on=S.fv>0;
+  if(on){if(!fvP&&(calm||clock-fvE<4||S.fv<FEV-1.5))fvU=1;else fvU=Math.min(1,fvU+dt/1.5); // つづけて入ったとき、読みこみ直したときは、せりあがりを飛ばす
+    if(!fvP&&shw('whale')&&((clock-whO)%36+36)%36>14)whO=clock+.5} // くじらを持っていたら、フィーバーのあいだに必ず泳いでくる
+  else{if(fvP)fvE=clock;fvU=Math.max(0,fvU-dt/.8)}
+  fvP=on;
+}
+const fvEz=()=>1-(1-fvU)**3,whT=()=>((clock-whO)%36+36)%36/20;
+// 下からせりあがる色。上のふちは波打って、光のつぶが立つ
+function fvWash(){
+  const q=clock*.7,m=Math.floor(q),c=lerp(PTY[m%5],PTY[(m+1)%5],q-m),A=.34*Math.min(1,S.fv);g.fillStyle=c;
+  if(fvU>=1){g.globalAlpha=A;g.fillRect(0,0,LW,LH);g.globalAlpha=1;return}
+  const top=LH+8-fvEz()*(LH+24),wy=x=>Math.round(top+Math.sin(x*.07+clock*7)*5+Math.sin(x*.031-clock*4)*4);
+  for(let x=0;x<LW;x+=4){const y=wy(x);g.globalAlpha=A;g.fillRect(x,y,4,LH-y+1);g.globalAlpha=.75;R(x,y-2,4,2,'#fff4e0');g.globalAlpha=.3;R(x,y,4,5,'#ffffff')}
+  for(let i=0;i<26;i++){const x=(i*37.7)%LW,u=(clock*1.7+i*.31)%1;g.globalAlpha=(1-u)*.9;R(x,wy(x)-3-u*(14+i%5*5),i%3?1:2,i%3?2:2,PTY[i%5])}
+  g.globalAlpha=1;
+}
+// ミラーボール。お知らせの帯に隠れない高さに下げる。1マスずつ球の表面の位置を出して、横へ回す
+const MBR=17,mbY=()=>Math.min(106,Math.round(gy*.4));let mbC=null,mbI=null,mbP=null;
+function mbBall(){
+  if(!mbC){const n=MBR*2+1;mbC=document.createElement('canvas');mbC.width=mbC.height=n;const t=mbC.getContext('2d');mbI=t.createImageData(n,n);mbP=[];
+    for(let j=0;j<n;j++)for(let i=0;i<n;i++){const x=(i-MBR)/(MBR+.4),y=(j-MBR)/(MBR+.4),d=x*x+y*y;if(d>1)continue;const la=Math.asin(y),cl=Math.cos(la),z=Math.sqrt(Math.max(0,1-d)),r=(la+Math.PI/2)/Math.PI*9,row=Math.floor(r),N=Math.max(5,Math.round(18*Math.cos((row+.5)/9*Math.PI-Math.PI/2)));
+      mbP.push([(j*n+i)*4,Math.asin(clamp(x/cl,-1,1))/TAU*N,row,N,r-row,Math.max(0,-x*.45-y*.6+z*.65)])}}
+  const D=mbI.data,rot=(calm?0:clock)*.16,h=(a,b)=>{const v=Math.sin(a*127.1+b*311.7)*43758.5;return v-Math.floor(v)};
+  for(const[o,lo,row,N,fr,li]of mbP){const u=lo-rot*N,k=Math.floor(u),f=u-k,c=((k%N)+N)%N,a=h(c,row),gl=Math.max(0,Math.sin((calm?0:clock)*4.2+a*40))**5; // gl=そのタイルが光る強さ
+    let R0,G0,B0;if(f<.13||fr<.13){R0=70;G0=62;B0=112}else{const t=.42+a*.3+li*.55,p=hex(PTY[Math.floor(a*97)%5]),w=a>.45?.5:.12;R0=(205*(1-w)+p[0]*w)*t;G0=(212*(1-w)+p[1]*w)*t;B0=(240*(1-w)+p[2]*w)*t;R0+=(255-R0)*gl;G0+=(255-G0)*gl;B0+=(255-B0)*gl}
+    D[o]=R0;D[o+1]=G0;D[o+2]=B0;D[o+3]=255}
+  mbC.getContext('2d').putImageData(mbI,0,0);return mbC;
+}
+function mirror(){
+  if(fvU<=0)return;
+  const T=calm?0:clock,on=S.fv>0,d=clamp((fvU-.25)/.75,0,1),dn=on?1-Math.cos(d*Math.PI*2.5)*(1-d)**2:fvU,Y=mbY(),hop=on&&!calm?4*d*(1-beat()%1)**2:0,y0=-MBR-4+(Y+MBR+4)*dn,y=Math.round(y0),yb=Math.round(y0-hop),x=cx,v=on?d:fvU; // 下りてきて、少しはずんで止まる。そのあとは、「ぴったり！」の拍ごとに、玉とまわりの明かりが小さく跳ねる(yb)。ゆっくり回る光の筋とつぶは跳ねない
+  // 光のつぶ: ボールから出た光が、空を流れていく
+  g.save();g.globalCompositeOperation='lighter';
+  for(let i=0;i<7;i++){const a=T*.55+i/7*TAU,w=.035+.012*Math.sin(T*2+i),L=250;g.globalAlpha=v*(.09+.07*Math.max(0,Math.sin(T*3+i*1.7)));g.fillStyle=PTY[i%5];g.beginPath();g.moveTo(x,y);g.lineTo(x+Math.cos(a-w)*L,y+Math.sin(a-w)*L);g.lineTo(x+Math.cos(a+w)*L,y+Math.sin(a+w)*L);g.fill()}
+  for(let i=0;i<34;i++){const a=T*(.42+i%3*.05)+i*2.399,r=36+(i*29)%150,X=x+Math.cos(a)*r,Z=y+Math.sin(a)*r*.8,s=r>110?3:2;g.globalAlpha=v*(.3+.25*Math.sin(T*3+i));R(X,Z,s+1,s,PTY[i%5])}
+  g.globalAlpha=v*.16;disc(x,yb,MBR+7,'#fff4e0');g.globalAlpha=v*.14;disc(x,yb,MBR+13,'#fff4e0');g.restore();
+  g.globalAlpha=1;R(x,0,1,Math.max(0,yb-MBR-2),'#d8d4ee');R(x-3,yb-MBR-3,7,3,'#8d86b4');R(x-2,yb-MBR-4,5,1,'#c9c4e4');g.drawImage(mbBall(),x-MBR,yb-MBR);
+  // ぎらっと光る十字
+  for(let i=0;i<4;i++){const q=T*.9+i*.25,m=Math.floor(q),u=q-m,h=n=>{const z=Math.sin((m*7+i*3+n)*91.3)*43758.5;return z-Math.floor(z)},an=h(1)*TAU,ra=h(2)*MBR*.8,X=Math.round(x+Math.cos(an)*ra),Z=Math.round(yb+Math.sin(an)*ra),k=Math.sin(clamp(u/.7,0,1)*Math.PI),l=Math.round(k*(7+h(3)*6));if(k<=0)continue;g.globalAlpha=v*k;R(X-l,Z,l*2+1,1,'#ffffff');R(X,Z-l,1,l*2+1,'#ffffff');R(X-1,Z-1,3,3,'#ffffff')}
+  g.globalAlpha=1;
+}
+// サングラス。フィーバーに入ると上から落ちてきてかかり、終わると上へ飛んでいく
+function whGlass(x,y){
+  if(fvU<=0)return;const u=S.fv>0?clamp((fvU-.4)/.6,0,1):fvU,Y=Math.round(y-2-(1-u*u)*34-(S.fv>0&&u>=1&&!calm?(1-beat()%1)**3*2:0));g.globalAlpha=Math.min(1,u*3);
+  R(x+3,Y,17,1,'#15102c');R(x+8,Y,6,4,'#15102c');R(x+9,Y+4,4,1,'#15102c');R(x+16,Y,5,4,'#15102c');R(x+17,Y+4,3,1,'#15102c');
+  const s=Math.floor((calm?0:clock)*3)%5;if(s<4)R(x+9+s,Y+1,1,2,'#8fd8ff');R(x+17+s%3,Y+1,1,1,'#ff9ad0');g.globalAlpha=1;
+}
+// はげしい噴水: 止まらずに高くふき上がり、色のついた水が大きく広がる
+function spoutF(x,y){
+  const b=(1-beat()%1)**2,h=Math.round((30+b*12)*fvU);R(x-3,y-4,6,4,'#a9cdf5');R(x-2,y-h,4,h,'#a9cdf5');R(x-1,y-h,2,h,'#ffffff');
+  for(let i=0;i<h;i+=4)R(x-2+(Math.floor(clock*18+i)%4),y-i-Math.floor(clock*40)%4,1,3,'#ffffff');
+  const k=Math.floor(clock*12)%2;R(x-8-k,y-h-2,17+k*2,3,'#cfe2ff');R(x-5,y-h-5,11,3,'#e4f0ff');R(x-2,y-h-7,5,2,'#ffffff');
+  for(let i=0;i<64;i++){const u=(clock*(1.05+i%4*.08)+i*.618)%1,d=(i%2?1:-1)*(5+i*11%34),X=x+d*u*1.25,Y=y-h-24*u+(66+i%5*6)*u*u;g.globalAlpha=(u>.75?(1-u)/.25:1)*fvU;R(X,Y,i%4?2:3,i%4?2:3,i%3?(i%2?'#cfe2ff':'#ffffff'):PTY[i%5])}
+  g.globalAlpha=1;
+}
+function party(){
+  if(S.fv>0)fvWash();
   if(calm)return;
   g.save();g.globalCompositeOperation='lighter';
   for(let i=0;i<4;i++){const a=-Math.PI/2+(i-1.5)*.42+Math.sin(clock*(.5+i*.13)+i*2)*.34,x=cx+(i-1.5)*34,y=gy-60,w=.075;g.globalAlpha=.13+.06*(1-beat()%1);g.fillStyle=PTY[(i+Math.floor(beat()/4))%5];g.beginPath();g.moveTo(x,y);g.lineTo(x+Math.cos(a-w)*260,y+Math.sin(a-w)*260);g.lineTo(x+Math.cos(a+w)*260,y+Math.sin(a+w)*260);g.fill()}
   g.restore();
   if(S.fv>0)for(let i=0;i<46;i++){const q=(clock*(.16+i%4*.05)+i*.618)%1,x=((i*47.3+Math.sin(clock*2+i)*7)%LW+LW)%LW;R(x,q*(LH+6)-3,i%3?2:3,Math.sin(clock*6+i)>0?3:1,PTY[i%5])}
-  for(let i=0;i<(S.fv>0?6:3);i++){ // 花火
-    const T=3,u=(clock+i)/T,m=Math.floor(u),q=u-m,x=hs(m*7+i*3)*LW,y=34+hs(m*5+i)*(gy*.36),c=PTY[Math.floor(hs(m+i*11)*5)];
-    if(q<.25){const z=q/.25;g.globalAlpha=.8;R(x,gy-20+(y-gy+20)*z,1,4,'#fff0c9')}
-    else if(q<.75){const z=(q-.25)/.5,rd=24*(1-(1-z)**2.4);for(let j=0;j<16;j++){const a=j/16*TAU,rr=rd*(j%2?1:.62);g.globalAlpha=Math.min(1,(1-z)*1.6);R(x+Math.cos(a)*rr,y+Math.sin(a)*rr+z*z*7,z<.6?2:1,z<.6?2:1,j%2?c:'#fff4e0')}}
-  }
   for(let i=0;i<8;i++){ // 音符
     const q=(clock*(.11+i%3*.02)+i*.37)%1,x=(i%2?LW-16:14)+Math.sin(clock*2+i*1.9)*9,y=LH-10-q*(LH-30),c=PTY[i%5];g.globalAlpha=Math.min(1,q*6,(1-q)*5);
     R(x,y,1,8,c);R(x-3,y+6,4,3,c);if(i%3){R(x,y,4,1,c);R(x+4,y+1,1,2,c)}else{R(x+6,y,1,8,c);R(x+3,y+6,4,3,c);R(x,y,7,2,c)}
@@ -1136,7 +1394,10 @@ function holdEnd(){hold=0;floorEv(holdF,Math.floor(S.il))}
 function infAdd(x){const f=Math.floor(S.il);S.il=Math.min(999,x>S.il?x+Math.log10(1+10**(S.il-x)):S.il+Math.log10(1+10**(x-S.il)));const n=Math.floor(S.il);
   if(n>f){if(n>S.ix)S.ix=n;if(!hold)floorEv(f,n)}}
 function floorEv(f,n){{for(let i=f+1;i<=n;i++){if(i%STARF===0)S.star++;if(zoro(i))fever(i);else if(INFSAY[i])toast(i+'階　'+INFSAY[i]);else if(i%4===0&&i<72&&UNIT[i/4])toast(i+'階　「'+UNIT[i/4]+'」に着きました。')}}}
-function infDouble(){S.iL+=Math.log10(infMul());S.iT+=inf2();if(S.fv>0)bp(349,.12,.018);else{bp(440,.12,.035);bp(880,.16,.035,'',.08)}}
+// 左上に出す「増え方 ×○」。はじめ(毎秒10ページ)とくらべて、いま何倍か。あと何秒で増えるかは出さない(2026-12-22 ユーザーの方針)
+const infX=()=>{const l=Math.max(0,S.iL-1);return l<2?String(+(10**l).toFixed(1)):ifmt(l)};
+function bfPop(){const b=$('buff');if(calm||b.hidden||S.fv>0)return;b.classList.remove('up');void b.offsetWidth;b.classList.add('up')}
+function infDouble(){bfPop();S.iL+=Math.log10(infMul());S.iT+=inf2();if(S.fv>0)bp(349,.12,.018);else{bp(440,.12,.035);bp(880,.16,.035,'',.08)}}
 // 画面を閉じていた間の夜。4分の1の速さで、8時間ぶんまで。フィーバーは起きない。∞と999階の手前で待つ
 const AWAYX=.25,AWAYM=8*3600;
 function infAway(dt){
@@ -1152,24 +1413,39 @@ function infAway(dt){
 }
 function infTick(dt){if(document.hidden&&still())return;if(fin>0){finTick(dt);return}if(asa>0)asaTick(dt);else if(hold&&$('modal').hidden)holdEnd();if(S.ft)return;if(S.ls){S.iL+=dt*(spT>0?SPB:SPS);spT-=dt}infAdd(S.iL+Math.log10(Math.max(dt,1e-4)));S.iT-=dt*(S.fv>0?S.fvX:1)*(1+.1*S.inm);while(S.iT<=0)infDouble();if(S.fv>0&&(S.fv-=Math.min(dt,.5))<=0)feverEnd();if(!$('modal').hidden||document.hidden)return;if(S.il>=777&&S.il<999&&!S.ls)spurt();if(!S.im&&S.il>=72)asaGo();if(S.il>=999)finGo()}
 // リズムタップ: 拍にあわせると「ぴったり」。つづくほど時間が縮む
-let combo=0,hitT=-9,hitB=-1,tapT=-9,beatN=0,fs=[],nextF=8;
+// ミスは続けて2回まで、コンボが止まるだけ(slip=ミスの数)。8回つづけて合うと、許容が1回ぶん戻る(okN)。3回目のミスか、1.6秒合わないと0に戻る(2026-12-21 ユーザーと決定)
+const SLIP=2,OKN=8,CMB=100,CMBS=3; // 許容するミス / 戻るまでの回数 / ごほうびの間隔 / もらえるほし
+let cmbHold=0; // 1=コンボが途切れない(開発者モードの確認用)
+let combo=0,slip=0,okN=0,slipT=-9,hitT=-9,hitB=-1,tapT=-9,beatN=0,fs=[],nextF=8;
 function rhythm(){
   tapT=clock;const ph=beat()%1,d=(ph>.5?ph-1:ph)/2,n=Math.round(beat());
-  if(d<-.17||d>.19){combo>>=1;return false}
+  if(d<-.17||d>.19){if(combo&&!cmbHold&&!(S.fv>0)){slipT=clock;okN=0;if(++slip>SLIP)combo=slip=0}return false}
   if(n===hitB)return false;
-  combo++;hitB=n;hitT=clock;infAdd(S.iL+Math.log10(Math.min(7,.5*combo)));S.iT-=Math.min(1,.2+.05*combo)*(S.fv>0?2:1);while(S.iT<=0)infDouble();
-  bp([784,880,988,1175,1319][Math.min(4,combo>>2)],.16,.022);
+  if(!combo)slip=okN=0;combo++;hitB=n;hitT=clock;if(slip&&++okN>=OKN){slip--;okN=0}if(combo>S.mc)S.mc=combo;if(combo%CMB===0)comboGift();infAdd(S.iL+Math.log10(Math.min(7,.5*combo)));S.iT-=Math.min(1,.2+.05*combo)*hitUp(sv('watch'))*(S.fv>0?2:1);while(S.iT<=0)infDouble();
+  // ぴったりのときも、鳴るのは選んだタップの音だけ(拍のガイドは曲のドラム。2026-12-22 ユーザーの希望)
   const sx=combo>15?4:2;for(let j=0;j<sx*2;j++)sparks.push({x:cx+(j%2?34:-34),y:LH-24+rnd(-12,8),vx:(j%2?1:-1)*rnd(15,45),vy:rnd(-55,-15),t:.2});
   return true;
+}
+// 100コンボごとに、ほしを3個
+function comboGift(){
+  S.star+=CMBS;if(S.fv>0)S.fvN+=CMBS;pops.push({x:cx,y:LH-72,t:-.1,s:combo+'コンボ！　ほし +'+CMBS,b:1});[784,988,1175,1568].forEach((f,j)=>bp(f,.3,.04,'',j*.08));
+  for(let j=0;j<40;j++)sparks.push({x:cx+rnd(-36,36),y:LH-34,vx:rnd(-75,75),vy:rnd(-125,-35),t:0});ui();save();
+}
+// コンボの数。100からは、1文字ずつ虹色で、小さく速く波打つ。色は、拍(ぴったりのタイミング)ごとに入れ替わる。ミスした直後は灰色になる
+function comboText(n){
+  g.font='12px DotGothic16';const s=combo+'コンボ',hw=g.measureText(s).width/2,X=Math.min(Math.max(cx+63,cx+38+hw),LW-hw-2),Y=LH-26,bad=clock-slipT<.35;
+  if(combo>=CMB&&!bad){let x=X-g.measureText(s).width/2;[...s].forEach((c,i)=>{const w=g.measureText(c).width;ptext(c,x+w/2,Y+(calm?0:Math.sin(clock*9-i*.8)*1.5),PTY[(n+i)%5]);x+=w})}
+  else ptext(s,X,Y,bad?'#a598c6':combo>15?PTY[n%5]:'#ffd27a');
 }
 function infPlay(dt){ // 拍の合図・コンボ・落ちてくるほし
   if(still()){if(fin>0)finText();return}
   const ph=beat()%1,n=Math.floor(beat());
-  if(n!==beatN){beatN=n;if(!document.hidden)pulse(n%4===0,MUS.CH[mNow]?MUS.CH[mNow][(Math.max(0,n-mB0)>>2)%16]:0)}
-  if(combo&&clock-hitT>1.6)combo=0;
+  beatN=n; // 拍のガイドの音は、曲の中に入っている(gdBeat)
+  if(S.fv>0)hitT=Math.max(hitT,clock); // フィーバー中は、コンボが途切れない(ゲームの中では説明しない)。終わったら、そこから1.6秒
+  if(combo&&clock-hitT>1.6&&!cmbHold)combo=0;
   const o=calm?0:Math.round((1-ph)*11),hot=ph>.8||ph<.2,x=cx-35-o,y=LH-42-o,w=70+o*2,c=hot?'#ffd27a':'#fff4e0';
   g.globalAlpha=hot?.95:.2+ph*.35;R(x,y,w,1,c);R(x,y,1,LH-y,c);R(x+w-1,y,1,LH-y,c);g.globalAlpha=1;
-  if(combo>1)ptext(combo+'コンボ',cx+63,LH-26,combo>15?PTY[n%5]:'#ffd27a');
+  if(combo>1)comboText(n);
   nextF-=dt;if(nextF<=0){const l=Math.random()<.5,hot=S.fv>0;fs.push({x:hot?rnd(14,LW-14):l?rnd(14,cx-48):rnd(cx+48,LW-14),y:-8,vx:rnd(-5,5),n:Math.random()<.12?3:1,sp:hot?3.6:5.5});nextF=hot?rnd(.8,1.4):rnd(25,40)*(sv('meteor')?.5:1);if(!hot){bp(1175,.2,.02);bp(1568,.25,.018,'',.09)}}
   for(const q of fs){q.y+=dt*(LH+20)/q.sp;q.x+=q.vx*dt;const X=Math.round(q.x),Y=Math.round(q.y),k=q.n>1?2:1,c1=q.n>1?PTY[Math.floor(clock*6)%5]:'#ffd27a';
     for(let j=1;j<7;j++){g.globalAlpha=.6-j*.08;R(X-q.vx*j*.12,Y-j*5,k,3,j%2?c1:'#fff4e0')}
@@ -1181,14 +1457,14 @@ function catchStar(q){const n=q.n;S.star+=n;if(S.fv>0)S.fvN+=n;hitT=clock+1.5;fo
 function infTap(){
   wake();const hit=still()?false:rhythm();infAdd(S.iL);S.taps++;S.lap++;bump=.08;const[k,i]=target(),[x,y]=WIN[k][i];if(fly.length<24)fly.push({x0:cx,y0:LH-30,x1:cx+x,y1:gy+y,t:0,k:k+i});
   pops.push(hit?{x:cx,y:LH-50,t:0,s:'ぴったり！',b:1}:{x:cx+rnd(-26,26),y:LH-46,t:0,s:'+'+ifmt(S.iL)});tapSound(S.lap-1);
-  if(S.lap>=8){S.lap=0;S.iT-=infLap();pops.push({x:cx,y:LH-58,t:-.1,s:'一周 -'+infLap()+'秒',b:1});[784,988,1175].forEach((f,j)=>bp(f,.14,.05,'',.05+j*.07));for(let j=0;j<14;j++)sparks.push({x:cx+rnd(-30,30),y:LH-30,vx:rnd(-40,40),vy:rnd(-80,-30),t:0});while(S.iT<=0)infDouble()}
+  if(S.lap>=8){S.lap=0;S.iT-=infLap();pops.push({x:cx,y:LH-58,t:-.1,s:'1周！',b:1});[784,988,1175].forEach((f,j)=>bp(f,.14,.05,'',.05+j*.07));for(let j=0;j<14;j++)sparks.push({x:cx+rnd(-30,30),y:LH-30,vx:rnd(-40,40),vy:rnd(-80,-30),t:0});while(S.iT<=0)infDouble()}
   if(pops.length>14)pops.shift();
 }
 function infGo(){
-  if(S.inf){S.inf=0;toast('校舎にもどりました。');infPrize();ui();drawPt();save();return}
+  if(S.inf){S.inf=0;toast('校舎に戻りました。');infPrize();ui();drawPt();save();return}
   if(!infOpen()&&!S.ig)return;
-  const go=()=>{if(!S.ig)nightStart();S.inf=1;S.lap=0;drawPt();[392,523,659,784,1047,1319].forEach((f,j)=>bp(f,.9,.05,'',j*.13));toast('終わらない夜が、はじまりました。\n校舎が伸びていきます。');$('shop').scrollTop=0;ui();save()};
-  if(S.ig)go();else ask('終わらない夜','時計が、とまらなくなりました。\n窓も設備も忘れて、どこまでも校舎を伸ばします。\n\nページが10倍になるたびに、校舎が1階のびます。\nのびる速さは、'+Math.round(inf2())+'秒ごとに'+infMul()+'倍になります。\nタップでノートを回すと、'+infMul()+'倍が早く来ます。','すすむ','まだここにいる',go);
+  const go=()=>{if(!S.ix)bkDot();if(!S.ig)nightStart();S.inf=1;S.lap=0;if(react&&NOINF.has(react.e[0]))react=null;drawPt();[392,523,659,784,1047,1319].forEach((f,j)=>bp(f,.9,.05,'',j*.13));toast('終わらない夜が、始まりました。\n校舎がのびていきます。');$('shop').scrollTop=0;ui();save()};
+  if(S.ig)go();else ask('終わらない夜','時計が、とまらなくなりました。\n'+howTo(),'すすむ','まだここにいる',go);
 }
 const FLC=[['#6a558f','#594681'],['#5a6399','#475085'],['#4f7d8f','#3f6a7c'],['#6b8a6e','#56735b'],['#9a7a5c','#82644a'],['#96566f','#7c445c']];
 let roofOnly=false;
@@ -1196,7 +1472,7 @@ let roofOnly=false;
 function roofFront(){
   g.save();g.translate(roofX(),-roofUp());
   for(let i=0;i<23;i++){const x=cx-66+i*6,b=Math.floor(beat());if(Math.abs(x-cx)<15)continue;R(x-1,gy-79,4,1,'#2a1d4a');R(x,gy-78+(i%2),2,2,(i+b)%3?'#5a4a8a':PTY[(i+b)%5])}
-  if(sv('kotatsu')){const x=cx+33,y=gy-82;R(x,y-6,24,6,'#c9546a');R(x+2,y-4,2,2,'#f0a0ae');R(x+9,y-4,2,2,'#f0a0ae');R(x+16,y-4,2,2,'#f0a0ae');R(x-1,y-8,26,2,'#8a5e50');R(x+8,y-11,3,3,'#f09a4a');R(x+12,y-11,3,3,'#f09a4a');R(x+10,y-13,3,3,'#f7b25e');R(x+11,y-14,1,1,'#4f9a7a')}
+  if(shw('kotatsu')){const x=cx+33,y=gy-82;R(x,y-6,24,6,'#c9546a');R(x+2,y-4,2,2,'#f0a0ae');R(x+9,y-4,2,2,'#f0a0ae');R(x+16,y-4,2,2,'#f0a0ae');R(x-1,y-8,26,2,'#8a5e50');R(x+8,y-11,3,3,'#f09a4a');R(x+12,y-11,3,3,'#f09a4a');R(x+10,y-13,3,3,'#f7b25e');R(x+11,y-14,1,1,'#4f9a7a')}
   g.save();g.beginPath();g.rect(cx-17,-99,35,gy+2);g.rect(cx-13,gy-97,26,18);g.clip();roofOnly=true;school();roofOnly=false;g.restore();g.restore();
 }
 // くじらの潮ふき。ぷしゅっと上がって、傘みたいに開いて、しずくになって落ちる
@@ -1210,35 +1486,34 @@ function spout(x,y){
   g.globalAlpha=1;
 }
 function infScene(dt){
-  infGrow(dt);tchL.length=0;
+  infGrow(dt);fvStep(dt);tchL.length=0;
   const off=Math.round(infC*22),up=roofUp(),yT=gy-78,yR=yT-up,hs=n=>{const v=Math.sin(n*127.1+3.7)*43758.5453;return v-Math.floor(v)};
   R(0,gy,LW,LH-gy,'#633d7e'); // 空は地面の下までつづく
   g.globalAlpha=clamp((infC-12)/30,0,.9);g.fillStyle='#07061a';g.fillRect(0,0,LW,LH);g.globalAlpha=1;
   if(infC>=200){const b=Math.min(9,Math.floor(infC/100)),t=clamp((infC-b*100)/20,0,1);g.globalAlpha=.75;g.fillStyle=lerp(BAND[BORD[b-1]],BAND[BORD[b]],t);g.fillRect(0,0,LW,LH);g.globalAlpha=1}
   if(infC>12){for(const q of stars){const y=(q[1]*LH+infC*9)%LH;g.globalAlpha=clamp((infC-12)/20,0,1)*(.4+q[2]*.6);R(q[0]*LW,y,q[2]>.85?2:1,q[2]>.85?2:1,q[2]>.6?'#fff0c9':'#b9c8ff')}g.globalAlpha=1}
   if(infC>12)constel(1);
-  if(asa>0)asaSky();else if(fin>0){earthRise(1);finSky()}else{const e9=infC>=900;if(e9&&upE()<=.6)party(hs);if(infC>=170)bandArt(dt);if(!e9)party(hs)} /* 900階からは、フィーバーの色やライトを地球と天の川の下に敷く(上にかぶせると、背景が消えて見えたため 2026-12-19) */touchFx(dt);
-  // 通りすぎていく雲や星
-  for(let n=Math.max(4,Math.floor(infC)-9);n<infC+8;n++){
+  if(asa>0)asaSky();else if(fin>0){earthRise(1);finSky()}else{const e9=infC>=900;if(e9&&upE()<=.6)party();if(infC>=170)bandArt(dt);ufo(dt);if(!e9)party()} /* 900階からは、フィーバーの色やライトを地球と天の川の下に敷く(上にかぶせると、背景が消えて見えたため 2026-12-19) */touchFx(dt);
+  // 通りすぎていく雲
+  for(let n=Math.max(4,Math.floor(infC)-9);n<Math.min(19,infC+Math.max(8,(gy-70)/15));n++){ // 縦に長い画面でも、上の端の外から下りてくる
     const y=Math.round(gy-78+(infC-n)*15),x=Math.round(hs(n)*LW);
-    if(n===30||n===52)continue;
-    else if(n<19){g.globalAlpha=.55;const w=16+Math.round(hs(n+.5)*14),xx=Math.round(x+(calm?0:Math.sin(clock*.3+n)*6));R(xx-w,y,w*2,4,'#8f93c8');R(xx-w+4,y-4,w*2-9,4,'#a9addc');R(xx-w+9,y-8,w,4,'#c3c6ec');g.globalAlpha=1;
+    {g.globalAlpha=.55;const w=16+Math.round(hs(n+.5)*14),xx=Math.round(x+(calm?0:Math.sin(clock*.3+n)*6));R(xx-w,y,w*2,4,'#8f93c8');R(xx-w+4,y-4,w*2-9,4,'#a9addc');R(xx-w+9,y-8,w,4,'#c3c6ec');g.globalAlpha=1;
       if(n===10){const X=LW-22;R(X-16,y-2,34,6,'#c3c6ec');R(X-4,y-8,8,6,'#fff4e0');R(X+3,y-12,5,5,'#fff4e0');R(X+3,y-16,1,4,'#fff4e0');R(X+6,y-16,1,4,'#fff4e0');R(X+6,y-10,1,1,'#4a2838');R(X-6,y-6,2,2,'#fff4e0')}}
-    else if(n>33&&n%6===0&&infC<900){const c=[['#e58aa0','#b3607a'],['#8fb7e8','#5f86bd'],['#9fd8b4','#6aa886'],['#d9b3f0','#a67fc4'],['#f0c987','#c39757']][Math.floor(hs(n+9)*5)],rd=6+Math.round(hs(n+4)*8);disc(x,y,rd,c[1]);disc(x-2,y-2,rd-2,c[0])}
   }
   // 30階の月と52階の土星は遠くにあるので、画面の上のほうに来てからは3分の1の速さで流れる
   for(const n of[30,52]){const k=infC-n+6,Y0=Math.round(gy*.32),y=Math.round(k<0?Y0+k*15:Y0+k*5);if(y<-40||y>LH+40)continue;const gl=.18+(calm?0:.06*Math.sin(clock*2));
     if(n===30){const X=LW-40,a=tAge('m30'),p=a<1.6?Math.sin(a/1.6*Math.PI):0; // 触ると、ぽわんと光って、もちをつくウサギのかげ
       g.globalAlpha=Math.min(1,gl+p*.35);disc(X,y,36+Math.round(p*4),'#fff4d0');g.globalAlpha=Math.min(1,(gl+p*.2)*1.6);disc(X,y,31+Math.round(p*2),'#fff4d0');g.globalAlpha=1;disc(X,y,28,'#fff0c9');disc(X-9,y-7,5,'#e6cfa0');disc(X+7,y+8,7,'#e6cfa0');disc(X+11,y-12,3,'#e6cfa0');disc(X-12,y+10,3,'#e6cfa0');
       const rb=a<2?Math.sin(clamp((a-.15)/1.6,0,1)*Math.PI):0;if(rb>0){g.globalAlpha=rb*.55;const c='#b89870';R(X-10,y-2,9,7,c);R(X-8,y-6,5,4,c);R(X-7,y-13,2,7,c);R(X-4,y-12,2,6,c);R(X-1,y+3,3,2,c);R(X+2,y-6,2,12,c);R(X+1,y-7,8,3,c);R(X+4,y+4,9,4,c);R(X+5,y+3,7,1,c);g.globalAlpha=1}
-      tReg(X,y,32,()=>{TCH.m30=clock})}
+      tReg(X,y,32,()=>{if(tAge('m30')>2)TCH.m30=clock})}
     else{const X=44,a=tAge('s52');g.globalAlpha=gl;disc(X,y,24,'#ffe2a8');g.globalAlpha=1;
       if(a<1.1){const e=a/1.1,ry=2+Math.abs(Math.sin(e*Math.PI))*13,sw=Math.sin(e*Math.PI*2)<0,ring=fr=>{for(let d=0;d<360;d+=1.2){const th=d*Math.PI/180,rx=Math.cos(th)*30,yy=Math.sin(th)*ry;if(((yy>=0)!==sw)!==fr)continue;R(X+rx,y+1+yy,2,1,Math.abs(Math.cos(th))>.85?'#fff0c9':'#d9b884')}}; // 触ると、輪がくるっと1回転
         ring(false);disc(X,y,16,'#e0b878');R(X-13,y-5,27,2,'#c99a5e');R(X-14,y+3,29,2,'#f0cf96');ring(true)}
       else{disc(X,y,16,'#e0b878');R(X-13,y-5,27,2,'#c99a5e');R(X-14,y+3,29,2,'#f0cf96');R(X-30,y+1,61,2,'#fff0c9');R(X-26,y+3,53,1,'#b98f5a');R(X-30,y,4,1,'#fff0c9');R(X+27,y+3,4,1,'#fff0c9')}
       tReg(X,y,30,()=>{if(tAge('s52')>1.1)TCH.s52=clock})}}
   if(infC>36&&!calm){const q=clock*.5%1,m=Math.floor(clock*.5),x0=hs(m)*LW,y0=hs(m+.3)*gy*.5;if(q<.4){g.globalAlpha=1-q*2.4;for(let i=0;i<8;i++)R(x0-q*140+i*3,y0+q*70-i*1.5,2,1,'#fff9dc');g.globalAlpha=1}}
-  if(sv('whale')&&!calm){const q=clock%36/20;if(q<1){const x=Math.round(-50+q*(LW+90)),y=Math.round(84+Math.sin(clock*.9)*5),B='#6f86c9',w=Math.sin(clock*2.2)>0?1:0;R(x-12,y-6,30,13,B);R(x-16,y-3,38,8,B);R(x-8,y-8,20,2,B);R(x+18,y-4,4,7,B);R(x-12,y+4,30,3,'#dfe6ff');R(x-6,y+7,20,1,'#dfe6ff');R(x-22,y-2,7,4,B);R(x-27,y-6+w*2,7,4,B);R(x-27,y+2-w*2,7,4,B);R(x+13,y-1,2,2,'#1a1434');R(x+2,y+6,6,3,'#5a70b0');spout(x+7,y-8)}}
+  if(!still())mirror();
+  if(shw('whale')&&!calm){const q=whT();if(q<1){const x=Math.round(-50+q*(LW+90)),y=Math.round(84+Math.sin(clock*.9)*5+fvEz()*(Math.min(mbY()+44,gy-116)-84)),B='#6f86c9',w=Math.sin(clock*2.2)>0?1:0;R(x-12,y-6,30,13,B);R(x-16,y-3,38,8,B);R(x-8,y-8,20,2,B);R(x+18,y-4,4,7,B);R(x-12,y+4,30,3,'#dfe6ff');R(x-6,y+7,20,1,'#dfe6ff');R(x-22,y-2,7,4,B);R(x-27,y-6+w*2,7,4,B);R(x-27,y+2-w*2,7,4,B);R(x+13,y-1,2,2,'#1a1434');R(x+2,y+6,6,3,'#5a70b0');fvU>0?spoutF(x+7,y-8):spout(x+7,y-8);whGlass(x,y)}}
   // 下へ遠ざかる校庭と、もとの校舎
   if(off<LH+30){g.save();g.translate(0,off);school();yard();g.restore()}
   else{R(cx-58,yT,116,LH-yT,FLC[0][0])}
@@ -1264,23 +1539,23 @@ function infScene(dt){
 }
 // 光るツリーから、冬の校舎へ行く・戻る
 function atTree(){
-  if(S.st)ask('いつもの校舎にもどりますか？','ツリーをくぐって、もどります。\nこの学年は、はじめからになります。'+(S.hp?'\n窓でもらった花丸は、進級しないと届きません。':''),'いつもの校舎にもどる','ここにいる',()=>move(0));
+  if(S.st)ask('いつもの校舎に戻りますか？','ツリーをくぐって、戻ります。\nこの学年は、はじめからになります。'+(S.hp?'\n窓でもらった花丸は、進級しないと届きません。':''),'いつもの校舎に戻る','ここにいる',()=>move(0));
   else ask(S.xm>2?'冬の校舎にすすみますか？':'ツリーが光っています',S.xm>2?'雪の校庭へ行きます。\nこの学年は、はじめからになります。':'近づくと、枝のむこうに雪の積もった校舎が見えます。\n\n24の窓に、番号がついているようです。'+(S.run>0?'\nこの学年は、はじめからになります。':''),'冬の校舎にすすむ','まだここにいる',()=>move(1),()=>{if(S.xm===1){S.xm=2;save()}});
 }
-function move(st){S.st=st;S.xm=3;newRun();if(st)dawn=0;drawPt();drawEmo();drawHist();bell();toast(st?'冬の校舎に着きました。\n番号のついた窓を、1日目から開けていきましょう。':'いつもの校舎にもどりました。');ui();save();document.querySelector('[data-t=shop]').click();$('shop').scrollTop=0}
+function move(st){if(st&&S.xm<3)bkDot();S.st=st;S.xm=3;newRun();if(st)dawn=0;drawPt();drawEmo();drawHist();st?sleigh():bell();toast(st?'冬の校舎に着きました。\n番号のついた窓を、1日目から開けていきましょう。':'いつもの校舎に戻りました。');ui();save();tab('shop');$('shop').scrollTop=0}
 // 学年のはじまり
 function newRun(){
   infPrize();
   S.rt=0;S.part=0;S.moon=0;S.sak=0;S.aur=0;S.p=S.run=0;S.lap=0;S.dawn=0;S.dy=0;S.sm=0;S.hp=0;S.inf=0;S.ig=0;S.ft=0;S.fv=0;S.il=0;S.iL=1;S.iT=30;S.n={fairy:Math.min(10,S.g*3)};if(has('key'))S.n.class=3;
   if(S.st)for(const i of ITEMS)if(has('s_'+i[0]))S.n[i[0]]=Math.max(10,N(i[0]));
-  buff={tap:0,all:0};fly=[];react=null;checkSakura();
+  buff={tap:0,all:0};S.bt=S.bo=0;fly=[];react=null;checkSakura(); /* コーヒー・おにぎりの残り時間も、学年のはじまりで消す(前は週をまたいで足されつづけた 2026-12-21) */
 }
 // 全設備10個で夜桜が咲く(その学年のあいだだけ)
 const tens=()=>ITEMS.filter(i=>N(i[0])>=10).length;
 let bloom=1;
 function checkSakura(){
   if(S.sak||tens()<ITEMS.length)return;
-  S.sak=1;bloom=0;toast('校庭に、夜桜が咲きました。\nこの学年のあいだ、一周のボーナスが2倍です。');
+  S.sak=1;bloom=0;toast('校庭に、夜桜が咲きました。\nこの学年のあいだ、1周のボーナスが2倍です。');
   [523,587,659,784,880,1047].forEach((f,j)=>bp(f,.16,.06,'',j*.11));save();
 }
 // 全設備50個で、夜がもどってオーロラが出る(その学年のあいだだけ)
@@ -1288,7 +1563,7 @@ const fifties=()=>ITEMS.filter(i=>N(i[0])>=50).length;
 let aurIn=1;
 function checkAurora(){
   if(S.aur||fifties()<ITEMS.length)return;
-  S.aur=1;aurIn=0;toast('朝が、夜にもどりました。\n空にオーロラが出ています。この学年のあいだ、増え方が2倍です。');
+  S.aur=1;aurIn=0;toast('朝が、夜に戻りました。\n空にオーロラが出ています。この学年のあいだ、増え方が2倍です。');
   [392,494,587,784,988].forEach((f,j)=>bp(f,1.6,.05,'',j*.35));drawPt();save();
 }
 // 光のカーテンを3枚、ドットの帯で重ねる
@@ -1314,29 +1589,43 @@ function prow(ic,name,desc,right,small,own,no,fn){const b=document.createElement
 function drawPt(){
   const el=$('pt'),H=t=>{const h=document.createElement('h2');h.textContent=t;return h},bal=hana();el.textContent='';
   const n=document.createElement('p');n.className='note';n.textContent='進級するたびに'+PTS+'個もらえます。買ったものは、進級してもなくなりません。使わずに残した花丸は、1個につき増え方 +'+KEEP*100+'%（いちばん多くて +'+Math.round(KEEP*KEEPM*100)+'%。いま +'+Math.round(KEEP*100*clamp(bal,0,KEEPM))+'%）。';
-  el.append(H('差し入れ（使うと消えます）'));
-  for(const i of USE){const nt=!!S.inf,no=nt||bal<i[2],row=prow(picon(t=>t.drawImage(emo(i[3]),0,0)),i[1],nt?i[4]+'（終わらない夜の間は使えません）':i[4],'花丸 '+i[2],'',false,no,()=>{if(S.inf){toast('終わらない夜の間は使えません。\nいつもの校舎で使えます。');return}if(hana()<i[2])return;ask(i[1]+'を使いますか？',i[4]+'になります。\n花丸を'+i[2]+'個使います。','使う','やめる',()=>{if(hana()<i[2])return;S.used+=i[2];S[i[0]]+=i[5];[523,659,784,1047].forEach((f,j)=>bp(f,.15,.06,'triangle',j*.07));toast(i[1]+'をいただきました。'+i[4]+'です。');drawPt();ui();save()})});if(nt)row.classList.add('gray');el.append(row)} // ページとタップの倍率なので、階でのぼる終わらない夜では効かない。花丸がむだにならないよう、夜の間は使えなくする
-  const good=i=>{const c=has(i[0]),full=c>=i[3],no=!full&&bal<i[2];return prow(picon(t=>t.drawImage(emo(i[4]),0,0)),i[1]+(i[3]>1&&c?' ×'+c:''),i[5],full?'購入ずみ':'花丸 '+i[2],'',full,no,()=>{if(full||hana()<i[2])return;S.sh[i[0]]=c+1;got(i[1])})};
+  const bU=document.createElement('div');bU.append(H('差し入れ（使うと消えます）'));el.append(bU);
+  for(const i of USE){const nt=!!S.inf,no=nt||bal<i[2],row=prow(picon(t=>t.drawImage(emo(i[3]),0,0)),i[1],nt?i[4]+'（終わらない夜のあいだは使えません）':i[4],'花丸 '+i[2],'',false,no,()=>{if(S.inf){toast('終わらない夜のあいだは使えません。\nいつもの校舎で使えます。');return}if(hana()<i[2])return;ask(i[1]+'を使いますか？',i[4]+'になります。\n花丸を'+i[2]+'個使います。','使う','やめる',()=>{if(hana()<i[2])return;S.used+=i[2];S[i[0]]+=i[5];[523,659,784,1047].forEach((f,j)=>bp(f,.15,.06,'triangle',j*.07));toast(i[1]+'をいただきました。'+i[4]+'です。');drawPt();ui();save()})});if(nt)row.classList.add('gray');bU.append(row)} // ページとタップの倍率なので、階でのぼる終わらない夜では効かない。花丸がむだにならないよう、夜の間は使えなくする
+  const good=i=>{const c=has(i[0]),full=c>=i[3],no=!full&&bal<i[2],b=prow(picon(t=>t.drawImage(emo(i[4]),0,0)),i[1]+(i[3]>1&&c?' ×'+c:''),i[5],full?'購入ずみ':'花丸 '+i[2],'',full,no,()=>{if(full||hana()<i[2])return;S.sh[i[0]]=c+1;got(i[1])});b.classList.toggle('done',full);return b};
   const list=GOODS.filter(i=>!i[6]||S.xm>2),left=i=>has(i[0])<i[3],sec=(t,q)=>{if(q.length)el.append(H(t),...q.map(good))};
   sec('もちもの',list.filter(i=>!i[6]&&left(i)));sec('冬のもちもの',list.filter(i=>i[6]&&left(i)));
   const bS=document.createElement('div'),bC=document.createElement('div');let box=bS;
   box.append(H('タップの音'));
   for(const i of SNDS){const k=i[0],pen=k==='pencil';if(k==='bell'&&!S.wb&&!S.st)continue;
     const own=!pen||has('pencil'),use=sndNow()===k,no=!own&&bal<i[2];
-    box.append(prow(picon(t=>t.drawImage(emo(i[3]),0,0)),i[1],use?'いま使っています':own?'タップで切りかえ':'紙に書く、さらさらした音',use?'使用中':own?'つかう':'花丸 '+i[2],'',own,no,()=>{if(!own&&hana()<i[2])return;wake();S[S.st?'sw':'snd']=pen?0:k==='bell'?2:1;if(!own){S.sh.pencil=1;got('えんぴつの音')}else{k==='bell'?jingle():pen?pencil():bp(sc[3],.09,.045);drawPt();save()}}))}
+    box.append(prow(picon(t=>t.drawImage(emo(i[3]),0,0)),i[1],use?'いま使っています':own?'タップで切りかえ':'紙に書く、さらさらした音',use?'使用中':own?'使う':'花丸 '+i[2],'',own,no,()=>{if(!own&&hana()<i[2])return;wake();S[S.st?'sw':'snd']=pen?0:k==='bell'?2:1;if(!own){S.sh.pencil=1;got('えんぴつの音')}else{k==='bell'?jingle():pen?pencil():bp(sc[3],.09,.045);drawPt();save()}}))}
   if(S.st){const n=document.createElement('p');n.className='note';n.textContent='冬の校舎と終わらない夜の音です。いつもの校舎の音とは、別に選べます。';box.append(n)}
+  const bT=document.createElement('div'),tunes=TUNE.filter(i=>!i[3]||S.xm>2);bT.append(H('校舎の曲'));tuneR=[];
+  TUNES.forEach(([id,name,col,mine],k)=>{const i=k%2?TUNE[k>>1]:null;if(k>1&&S.xm<3)return;const own=!!mine(),off=!!S.inf,use=!off&&tuneOf(S.st)===k,no=off||!own&&bal<i[2];
+    const b=prow(picon(t=>noteIc(t,col,1,0)),name,own?use?'いま選んでいる曲です':off?'':'タップで切りかえ':i[4],use?'使用中':own?off?'':'使う':'花丸 '+i[2],'',own,no,()=>{if(S.inf){toast('終わらない夜では、曲を切りかえられません。');return}if(!own&&hana()<i[2])return;wake();S[S.st?'tw':'tn']=k+1;if(!own){S.sh[i[0]]=1;got('「'+name+'」の曲')}else{drawPt();save()}music();tuneTick()});
+    if(off)b.classList.add('gray');if(use)tuneR.push({id,b,col,on:0});bT.append(b)});
+  {const n=document.createElement('p');n.className='note';n.textContent=S.inf?'終わらない夜では、曲を切りかえられません。校舎に戻ると、切りかえられます。':(S.xm>2?'いつもの校舎と冬の校舎で、別々に選べます。いま選べるのは、'+(S.st?'冬の校舎':'いつもの校舎')+'の曲です。'+(S.ix||S.ig?'終わらない夜の曲は、変わりません。':'')+'\n':'')+(morn()&&!S.aur?'朝のあいだは、朝の曲が流れます。選んだ曲は、夜になると流れます。':'切りかえると、次の曲の準備ができるまで、前の曲が流れます。');n.style.whiteSpace='pre-line';if(S.inf)bT.firstChild.after(n);else bT.append(n)}
   box=bC;
   box.append(H('日記の色'));
   const mine=i=>i[0]==='green'||has('c_'+i[0]),cols=COLS.filter(i=>!(i[6]&&S.xm<3||i[0]==='rainbow'&&!S.inm||i[0]==='gold'&&!S.fn)).sort((x,y)=>(mine(x)?1:0)-(mine(y)?1:0));
   for(const i of cols){if(i[6]&&S.xm<3||i[0]==='rainbow'&&!S.inm||i[0]==='gold'&&!S.fn)continue;const own=i[0]==='green'||has('c_'+i[0]),use=S.col===i[0],no=!own&&bal<i[2];
-    box.append(prow(picon(t=>{const q=(x,y,w,h,c)=>{t.fillStyle=c;t.fillRect(x,y,w,h)};q(3,3,13,14,'#f3e5cf');q(2,2,13,14,i[3]);q(2,2,3,14,i[4]);q(7,5,6,4,'#fff4e0');if(i[0]==='rainbow'){PTY.forEach((c,j)=>q(5+j*2,2,2,14,c));q(7,5,6,4,'#fff4e0')}if(i[0]==='night')for(const[x,y]of[[7,11],[10,13],[13,11],[6,3],[13,14]])q(x,y,1,1,'#ffe9b0')}),i[1],use?'いま使っています':own?'タップで着せかえ':'',use?'使用中':own?'つかう':'花丸 '+i[2],'',own,no,()=>{if(!own){if(hana()<i[2])return;S.sh['c_'+i[0]]=1;S.col=i[0];got(i[1])}else{S.col=i[0];drawPt();save()}}))}
-  el.append(...[[bS,has('pencil')],[bC,cols.every(mine)]].sort((x,y)=>(x[1]?1:0)-(y[1]?1:0)).map(q=>q[0]));
+    box.append(prow(picon(t=>{const q=(x,y,w,h,c)=>{t.fillStyle=c;t.fillRect(x,y,w,h)};q(3,3,13,14,'#f3e5cf');q(2,2,13,14,i[3]);q(2,2,3,14,i[4]);q(7,5,6,4,'#fff4e0');if(i[0]==='rainbow'){PTY.forEach((c,j)=>q(5+j*2,2,2,14,c));q(7,5,6,4,'#fff4e0')}if(i[0]==='night')for(const[x,y]of[[7,11],[10,13],[13,11],[6,3],[13,14]])q(x,y,1,1,'#ffe9b0')}),i[1],use?'いま使っています':own?'タップで着せかえ':'',use?'使用中':own?'使う':'花丸 '+i[2],'',own,no,()=>{if(!own){if(hana()<i[2])return;S.sh['c_'+i[0]]=1;S.col=i[0];got(i[1])}else{S.col=i[0];drawPt();save()}}))}
+  if(S.inf){el.prepend(bS,bC);el.append(bU,bT)} // 終わらない夜では、変えられるもの(音・色)を上に、使えないもの(差し入れ・曲)を下に(2026-12-22)
+  else el.append(...[[bT,tunes.every(i=>has(i[0]))],[bS,has('pencil')],[bC,cols.every(mine)]].sort((x,y)=>(x[1]?1:0)-(y[1]?1:0)).map(q=>q[0]));
   sec('購入ずみ',list.filter(i=>!left(i)));el.append(H('花丸のこと'),n);
 }
+// 曲のしるし。準備中は、冬の窓のボタンのように、下から色がたまっていく。p=たまった割合、up=1ドット上げる
+function noteIc(t,col,p,up){const q=(x,y,w,h,c)=>{t.fillStyle=c;t.fillRect(x,y-up,w,h)},nt=(a,l)=>{q(6,3,2,11,a);q(13,3,2,9,a);q(6,3,9,3,a);q(3,12,5,4,a);q(10,10,5,4,a);q(4,13,2,1,l);q(11,11,2,1,l)};
+  t.clearRect(0,0,18,18);if(p>=1&&!up){nt(col,'#ffffff');return}
+  const h=Math.round(p*18);t.fillStyle='#3a2e66';t.fillRect(0,18-h,18,h);nt('#5b4f8c','#7a6ab0');t.save();t.beginPath();t.rect(0,18-h,18,h);t.clip();nt(col,'#ffffff');t.restore();if(h>0&&h<18){t.fillStyle=col;t.fillRect(0,18-h,18,1)}}
+let tuneR=[]; // いま選ばれている曲の行
+function tuneTick(){if($('pt').hidden)return;for(const r of tuneR){const m=mWait(r.id);if(!m&&!r.on)continue;const c=r.b.querySelector('canvas').getContext('2d'),[u,v]=r.b.querySelector('.pr').children;
+  if(m){r.on=1;put(u,'準備中');put(v,m.s<0?'':m.s<2.5?'まもなく':'あと約'+Math.ceil(m.s)+'秒');noteIc(c,r.col,Math.min(m.p,.99),calm?0:Math.floor(performance.now()/500)%2)}
+  else{r.on=0;put(u,'使用中');put(v,'');noteIc(c,r.col,1,0)}}}
 function got(n){wake();[659,880,1319].forEach((f,j)=>bp(f,.15,.05,'triangle',j*.07));toast(n+' を手に入れました。');drawPt();ui();save()}
-function showDawn(){if(S.st)ask('12月25日の朝です','24の窓が、ぜんぶ開きました。\n雪はやんで、校庭には足あとがひとつもありません。\n\nメリークリスマス。\nいちばん乗りです。\n\n進級は、右上の扉からいつでもできます。','進級する','もう少しながめる',up);else ask('夜が明けました','全部の窓が灯りました。朝5時です。みんな寝ています。\n\nここから先は、まだ白紙です。\n続きは、たぶん夜中に書かれます。\n\n進級は、右上の扉からいつでもできます。','進級する','もう少し夜ふかし',up)}
-function askUp(){ask(kan(S.g+1)+'年生になりますか？','ページと買ったものは、はじめに戻ります。\n増え方は×'+(1+2*S.g)+'から×'+(3+2*S.g)+'になります。\nれきしと絵文字は残ります。\n花丸を'+(PTS+S.hp)+'個もらえます。','進級する','まだいい',up)}
-function up(){S.rec.push({g:S.g,s:Math.floor(S.rt),part:S.part,w:S.st});S.rec=S.rec.slice(-300);const took=hms(S.rt)+(S.part?'（途中から）':'');const hp=S.hp,nb=S.st&&!S.wb;if(S.st)S.wb=1;S.g++;S.hb+=hp;if(S.g>=10&&!S.xm)S.xm=1;const tsw={2:'校庭のツリーに、雪が積もりはじめました。',4:'ツリーの雪が、すこし増えました。',7:'ツリーが、ほとんど白くなりました。',9:'ツリーの雪が、枝の先まで届きました。'}[S.g];newRun();if(tsw&&!S.xm&&!S.st)setTimeout(()=>toast(tsw),300);drawPt();bell();toast(kan(S.g)+'年生になりました。前の学年は、たぶん終わっています。\n進級まで '+took+'　花丸 +'+(PTS+hp));if(nb)toast('花丸の店に、ベルの音が並びました。\nいつもの校舎でも鳴らせます。');if(S.xm===1)toast('もう朝です。夜は、来ませんでした。\n校庭のツリーが、光っています。');ui();save();$('shop').scrollTop=0}
+function showDawn(){if(S.st)ask('12月25日の朝です','24の窓が、ぜんぶ開きました。\n雪はやんで、校庭には足あとがひとつもありません。\n\nメリークリスマス。\nいちばん乗りです。\n\n進級は、右上の扉からいつでもできます。','進級する','もう少しながめる',up);else ask('夜が明けました','ぜんぶの窓が灯りました。朝5時です。みんな寝ています。\n\nここから先は、まだ白紙です。\n続きは、たぶん夜中に書かれます。\n\n進級は、右上の扉からいつでもできます。','進級する','もう少し夜ふかし',up)}
+function askUp(){ask(kan(S.g+1)+'年生になりますか？','ページと買ったものは、はじめに戻ります。\n進級ボーナス（増え方）は×'+(1+2*S.g)+'から×'+(3+2*S.g)+'になります。\nれきしと絵文字は残ります。\n花丸を'+(PTS+S.hp)+'個もらえます。','進級する','まだいい',up)}
+function up(){S.rec.push({g:S.g,s:Math.floor(S.rt),part:S.part,w:S.st});S.rec=S.rec.slice(-300);const took=hms(S.rt)+(S.part?'（途中から）':'');const hp=S.hp,nb=S.st&&!S.wb;if(S.st)S.wb=1;S.g++;S.hb+=hp;if(S.g>=10&&!S.xm)S.xm=1;const tsw={2:'校庭のツリーに、雪が積もりはじめました。',4:'ツリーの雪が、少し増えました。',7:'ツリーが、ほとんど白くなりました。',9:'ツリーの雪が、枝の先まで届きました。'}[S.g];newRun();if(tsw&&!S.xm&&!S.st)setTimeout(()=>toast(tsw),300);drawPt();S.st?sleigh():bell();toast(kan(S.g)+'年生になりました。前の学年は、たぶん終わっています。\n進級まで '+took+'　花丸 +'+(PTS+hp));if(nb)toast('花丸のお店に、ベルの音が並びました。\nいつもの校舎でも鳴らせます。');if(S.xm===1)toast('もう朝です。夜は、来ませんでした。\n校庭のツリーが、光っています。');ui();save();$('shop').scrollTop=0}
 
 // ==== 表示 ====
 let tt=0,queue=[];
@@ -1346,7 +1635,10 @@ const PIC=new RegExp('(:read:|'+EMOALL.slice(1).map(e=>e[0]).join('|')+')');
 function picText(el,s){el.textContent='';for(const q of s.split(PIC)){if(!q)continue;const rd=q===':read:',ok=rd?stamp.complete&&stamp.naturalWidth:SPL.includes(q)&&sprOk();
   if(!ok){el.append(q);continue}const c=document.createElement('canvas');c.width=c.height=rd?18:24;c.className='te';c.setAttribute('role','img');c.setAttribute('aria-label',q);if(rd)c.getContext('2d').drawImage(stamp,0,0);else sprDraw(c.getContext('2d'),q,24);el.append(c)}}
 const toastPut=s=>picText($('toast'),s);
-function nextToast(){const s=queue.shift();if(!s){$('toast').classList.remove('on');tt=0;return}toastPut(s);$('toast').classList.add('on');tt=/^\d+階　/.test(s)?7:Math.min(5,2.2+s.length*.04)}
+// 冬の窓の日記。つづけて開けたら、いちばん新しい1つだけを出す(前の分は、れきしの「冬の日記」で読める)
+const DAYRE=/^12月\d+日　/;
+function dayToast(s){queue=queue.filter(q=>!DAYRE.test(q));if(tt>0&&DAYRE.test($('toast').textContent)){queue.unshift(s);nextToast()}else toast(s)}
+function nextToast(){const s=queue.shift();if(!s){$('toast').classList.remove('on');tt=0;return}toastPut(s);$('toast').classList.add('on');tt=/^\d+階　/.test(s)||DAYRE.test(s)?7:Math.min(5,2.2+s.length*.04)}
 let mfn=null,mfn2=null,askT=0,askLock=0;
 addEventListener('pointerdown',e=>{const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA)$/.test(a.tagName)&&e.target!==a)a.blur()},{capture:true,passive:true}); // 入力欄の外をさわると、キーボードを閉じる
 addEventListener('keydown',e=>{const a=e.target;if(e.key==='Enter'&&a&&a.tagName==='INPUT')a.blur()},{capture:true}); // 数字を打って「改行」でも閉じる
@@ -1355,7 +1647,7 @@ $('m1').onclick=()=>{$('modal').hidden=true;wake();if(mfn)mfn()};
 $('modal').onclick=e=>{if(!askLock&&$('m2').style.display==='none'&&!$('m1').contains(e.target)&&e.target!==$('mc')&&e.target!==$('mi')&&performance.now()-askT>350)$('m1').click()}; // 開いた直後の連打では閉じない
 $('m2').onclick=()=>{$('modal').hidden=true;if(mfn2)mfn2()};
 // 終わらない夜: つぎの階まで、いまの速さのままなら何秒か(2倍になれば、もっと早い)
-function nextFl(){if(hold||asa>0)return'∞の朝';if(S.ft||S.il>=999)return'いちばん上の階';const t=10**(Math.floor(S.il)+1-S.iL)-10**(S.il-S.iL);return'つぎの階まで '+(t<1?'すぐ':t<60?'あと'+Math.ceil(t)+'秒':t<3600?'あと'+Math.ceil(t/60)+'分':t<360000?'あと'+Math.ceil(t/3600)+'時間':'ずっと先')}
+function nextFl(){if(hold||asa>0)return'∞の朝';if(S.ft||S.il>=999)return'いちばん上の階';const t=10**(Math.floor(S.il)+1-S.iL)-10**(S.il-S.iL);return'次の階まで '+(t<1?'すぐ':t<60?'あと'+Math.ceil(t)+'秒':t<3600?'あと'+Math.ceil(t/60)+'分':t<360000?'あと'+Math.ceil(t/3600)+'時間':'ずっと先')}
 function put(el,s){if(el.textContent!==s)el.textContent=s}
 const purseT=document.createElement('span'),purseB=document.createElement('b');$('purse').append(purseT,purseB);
 function purse(){ // タブの下に、その店で使えるものの手持ちをいつも出しておく
@@ -1366,27 +1658,28 @@ function ui(){
   purse();checkAch();drawAch();
   put($('pu'),'ページ');put($('pg'),fmt(S.p));put($('rt'),'毎秒 '+fmt(rate(),1));put($('gr'),S.st?kan(S.g)+'年生・12月'+(S.dy>=24?'25日の'+(S.aur?'夜':'朝'):(S.dy+1)+'日の夜'):kan(S.g)+'年生の'+(S.xm===1?'朝 ':'夜 ')+(S.aur?'25:00':morn()?'5:00':Math.floor(hour())+':'+String(Math.floor(hour()%1*60)).padStart(2,'0')));
   goB.hidden=!S.dawn;goB.style.display=S.dawn?'':'none';
-  const dsh=S.st&&S.dy<24,dc=winCost();dyB.style.display=dsh?'':'none';if(dsh){put(dyB,'12月'+(S.dy+1)+'日の窓を開ける　'+fmt(dc));dyB.style.opacity=S.p<dc?.55:1;dyB.setAttribute('aria-disabled',S.p<dc)}
+  const dsh=!!S.st&&S.dy<24,dc=winCost();if(dyB.hidden===dsh||dyK<0){dyB.hidden=!dsh;dyB.style.display=dsh?'':'none';$('tick').classList.toggle('dy',dsh);tickLine()}
+  if(dsh){const ok=S.p>=dc?1:0;put(dyT,(S.dy+1)+'日の窓を開ける');put(dyC,fmt(dc)+'ページ');if(ok!==dyK){if(ok&&!dyK)dyB.classList.add('pop');dyK=ok;dyIcon(ok);dyB.classList.toggle('no',!ok);dyB.setAttribute('aria-disabled',!ok)}if(!ok)dyB.style.setProperty('--w',Math.floor(S.p/dc*50)*2+'%')}else dyK=2
   const hs=hmOpen(),hc=hmCost();hmB.style.display=hs?'':'none';if(hs){put(hmN,'花丸'+(S.hm?' ×'+S.hm:''));put(hmC,fmt(hc));hmB.classList.toggle('no',S.p<hc);hmB.setAttribute('aria-disabled',S.p<hc)}
-  mvB.style.display=S.xm>2?'':'none';put(mvB,S.st?'いつもの校舎にもどる':'冬の校舎にすすむ');
+  mvB.style.display=S.xm>2?'':'none';put(mvB,S.st?'いつもの校舎に戻る':'冬の校舎にすすむ');
   const bk=!!has('bulk');
   $('ptb').hidden=!S.g;put($('ptb'),'花丸 '+hana());
-  bud.hidden=!S.g;const bt=S.aur?'空にオーロラが出ています。この学年のあいだ、増え方が2倍です。'+(S.xm>2&&goodsLeft()?'花丸の店をぜんぶそろえて、冬の朝にオーロラを出すと、なにか起きそうです。':''):S.sak?'校庭で、夜桜が咲いています。この学年のあいだ、一周のボーナスが2倍です。どの設備も50個ずつあれば、空でなにか起きそうです。（50個そろった設備 '+fifties()+'/'+ITEMS.length+'）':'校庭に、なにかの芽が出ています。どの設備も10個ずつあれば、咲きそうです。（10個そろった設備 '+tens()+'/'+ITEMS.length+'）';put(bud,bt+(!S.st?'':'\n'+(S.sm>=SNOW?'雪だるまができています。タップが3倍です。':'ノートが一周するたびに、雪だるまが育ちます。（'+S.sm+'/'+SNOW+'周）')));
+  bud.hidden=!S.g;const bt=S.aur?'空にオーロラが出ています。この学年のあいだ、増え方が2倍です。'+(S.xm>2&&goodsLeft()?'花丸のお店のもちものをぜんぶそろえて、冬の朝にオーロラを出すと、なにか起きそうです。':''):S.sak?'校庭で、夜桜が咲いています。この学年のあいだ、1周のボーナスが2倍です。どの設備も50個ずつあれば、空でなにか起きそうです。（50個そろった設備 '+fifties()+'/'+ITEMS.length+'）':'校庭に、なにかの芽が出ています。どの設備も10個ずつあれば、咲きそうです。（10個そろった設備 '+tens()+'/'+ITEMS.length+'）';put(bud,bt+(!S.st?'':'\n'+(S.sm>=SNOW?'雪だるまができています。タップが3倍です。':'日記が1周するたびに、雪だるまが育ちます。（'+S.sm+'/'+SNOW+'周）')));
   let hid=false;
   for(const r of rows){const i=r.i,k=i[0],c=cost(i),known=k==="pen"||k==="fairy"||N(k)||S.run>=i[2]*.3||S.g>0;
-    r.w.style.display=hid?'none':'';r.w.classList.toggle('x',bk&&known);if(bk){const x=cost(i,10);put(r.xc,fmt(x));r.x.classList.toggle('no',S.p<x);r.x.setAttribute('aria-disabled',S.p<x)}if(!known){put(r.n,'？？？');put(r.d,'もう少しページがたまると わかります');hid=true}
+    r.w.style.display=hid?'none':'';r.w.classList.toggle('x',bk&&known);if(bk){const x=cost(i,10);put(r.xc,fmt(x));r.x.classList.toggle('no',S.p<x);r.x.setAttribute('aria-disabled',S.p<x)}if(!known){put(r.n,'？？？');put(r.d,'もう少しページがたまるとわかります');hid=true}
     else{put(r.n,i[1]+(N(k)?' ×'+N(k):''));put(r.d,k==='pen'?'1タップ '+fmt(tapv(),1)+'ページ':'1つで毎秒 +'+fmt(each(i),1)+(i[5]&&!S.st?'・'+i[6]:''))}
     put(r.c,fmt(c));put(r.o,i[5]&&!S.st?'明かり '+Math.min(i[5],N(k))+'/'+i[5]:'ページ');r.b.classList.toggle('no',S.p<c);r.b.setAttribute('aria-disabled',S.p<c)}
-  const io=S.inf||S.ig||infOpen();inB.style.display=io?'':'none';inA.style.display=S.inf&&S.im&&!(still())?'':'none';inP.style.display=inS.style.display=S.inf?'':'none';
-  if(S.inf){inSort();put(inH,'終わらない夜の店');for(const x of inR){const c=sv(x.i[0]),m=x.i[2].length,q=x.i[2][c],f=q===undefined,no=!f&&S.star<q;put(x.n,x.i[1]+(m>1&&c?' ×'+c:''));put(x.p,f?'購入ずみ':'ほし '+q);put(x.o,m>1&&!f?c+'/'+m:'');x.b.classList.toggle('no',no);x.b.classList.toggle('own',f);x.b.setAttribute('aria-disabled',no||f)}
+  const io=S.inf||S.ig||infOpen();inB.style.display=io?'':'none';inA.style.display=S.inf&&S.im&&!(still())?'':'none';$('how').hidden=!S.inf||still();inS.style.display=S.inf?'':'none';
+  if(S.inf){inSort();put(inH,'終わらない夜のお店');for(const x of inR){const c=sv(x.i[0]),m=x.i[2].length,q=x.i[2][c],f=q===undefined,no=!f&&S.star<q;put(x.n,x.i[1]+(m>1&&c?' ×'+c:''));put(x.b.querySelector('span > small'),ishTxt(x.i,c));const tg=f&&HID.includes(x.i[0]);put(x.p,tg?shw(x.i[0])?'オン':'オフ':f?'購入ずみ':'ほし '+q);put(x.o,tg?'切りかえ':m>1&&!f?c+'/'+m:'');x.b.classList.toggle('done',f&&!tg);if(tg)x.b.setAttribute('aria-pressed',!!shw(x.i[0]));x.b.classList.toggle('no',no);x.b.classList.toggle('own',f);x.b.setAttribute('aria-disabled',no||f&&!tg)}
     for(const x of itR){const no=itNo(x.i),on=x.i[0]==='fever'&&S.fv>0||x.i[0]==='shower'&&shower>0;put(x.p,'ほし '+itCost(x.i));put(x.o,on?'使用中':'');x.b.classList.toggle('no',no);x.b.setAttribute('aria-disabled',no)}
-    const z=CZ[S.cz],zn=!!z&&S.star<z[1],[m,q]=czB.querySelectorAll('span > span');put(m,z?z[0]+'を灯す':'星座がぜんぶ灯りました');put(czB.querySelector('span > small'),z?'ふつうの校舎の増え方 +5%':'増え方 +'+S.cz*5+'%');put(q,z?'ほし '+z[1]:'');put(czB.querySelector('.pr small'),S.cz+'/'+CZ.length);czB.classList.toggle('no',zn);czB.classList.toggle('own',!z);czB.setAttribute('aria-disabled',zn||!z)}
-  if(io)put(inB,S.inf?'いったん校舎にもどる':S.ig?'終わらない夜のつづきへ（'+Math.floor(S.il)+'階）':'終わらない夜へ');
-  if(S.inf){const F=hold?holdF:Math.floor(S.il);put($('pg'),String(F));put($('pu'),'階');put($('rt'),'ページ '+(S.il<72?ifmt(S.il):'10の'+Math.floor(S.il)+'乗'));put($('gr'),nextFl());hmB.style.display=mvB.style.display='none';bud.hidden=true;for(const r of rows)r.w.style.display='none';
-    put(inP,'【校舎をのばそう】\nページが10倍（1けた増える）になるたびに、校舎が1階のびます。\nのびる速さは、'+Math.round(inf2())+'秒ごとに'+infMul()+'倍になります。'+(S.il<72?'上の階ほど、'+infMul()+'倍になるまでの時間が長くなります（∞まで）。':'')+'\n\n【'+infMul()+'倍を早める】\n・ノートを1周させる：'+infLap()+'秒ちぢむ\n・「ぴったり！」（ちぢむ枠がノートに重なる瞬間にタップ）：つづけるほど大きくちぢむ\n・夜空の絵文字をつかまえる：その場で'+infMul()+'倍'+(S.inm?'\n・∞のしるし '+S.inm+'個：いつも'+S.inm*10+'%早い':'')+'\n\n【フィーバー】\nゾロ目の階（11、22、33…）に着くと、30秒間のフィーバー。111、222…は、速さ10倍の大フィーバーです。'+'\n\n【そのほか】\n・落ちてくるほしは、タップでもらえます\n・画面を閉じているあいだは、4分の1の速さで進みます（8時間ぶんまで）\n・いままでの最高は '+S.ix+'階です')}
+    const z=CZ[S.cz],zn=!!z&&S.star<z[1],[m,q]=czB.querySelectorAll('span > span');put(m,z?z[0]+'を灯す':'星座がぜんぶ灯りました');put(czB.querySelector('span > small'),z?'いつもの校舎の増え方 +5%':'増え方 +'+S.cz*5+'%');put(q,z?'ほし '+z[1]:'');put(czB.querySelector('.pr small'),S.cz+'/'+CZ.length);czB.classList.toggle('no',zn);czB.classList.toggle('own',!z);czB.classList.toggle('done',!z);czB.setAttribute('aria-disabled',zn||!z)}
+  if(io)put(inB,S.inf?'いったん校舎に戻る':S.ig?'終わらない夜のつづきへ（'+Math.floor(S.il)+'階）':'終わらない夜へ');
+  if(S.inf){const F=hold?holdF:Math.floor(S.il);put($('pg'),String(F));put($('pu'),'階');put($('rt'),'ページ '+ifmt(S.il)+'枚');put($('gr'),nextFl());hmB.style.display=mvB.style.display='none';bud.hidden=true;for(const r of rows)r.w.style.display='none';}
   wayUI();
-  const bf=S.inf&&asa>0?'∞の朝':S.inf&&S.ft?'いちばん上の階です':S.inf&&S.fv>0?(spT>0?'ラストスパート':S.fvX>5?'大フィーバー':'フィーバー')+'！ のこり'+Math.ceil(S.fv)+'秒':S.inf&&S.ls?'ラストスパート　999階まで あと'+Math.ceil(999-S.il)+'階':S.inf?'つぎの'+infMul()+'倍まで '+Math.ceil(S.iT)+'秒':[[buff.tap,'タップ7倍'],[buff.all,'ぜんぶ3倍'],[S.bt,'ぜんぶ5倍'],[S.bo,'タップ10倍']].filter(z=>z[0]>0).map(z=>z[1]+' '+Math.ceil(z[0])).join('　');$('buff').hidden=!bf;put($('buff'),bf);$('buff').classList.toggle('fv',S.inf&&S.fv>0);
-  put($('stat'),'通算 '+fmt(S.life)+'ページ / '+fmt(S.taps)+'タップ / 進級 '+S.g+'回'+(S.ix?' / 終わらない夜 最高'+S.ix+'階':''));put($('now'),'いま：'+(S.st?'冬の校舎・':'')+kan(S.g)+'年生　'+hms(S.rt)+(S.part?'（途中から）':''));
+  $('gb').hidden=!S.g||!!S.inf;put($('gb'),'進級ボーナス ×'+(1+2*S.g)); // 進級だけの倍率。花丸やごほうびの分は入れない
+  const bf=S.inf&&asa>0?'∞の朝':S.inf&&S.ft?'いちばん上の階です':S.inf&&S.fv>0?(spT>0?'ラッキーセブン':S.fvX>5?'大フィーバー':'フィーバー')+'！　のこり'+Math.ceil(S.fv)+'秒':S.inf?'増え方 ×'+infX():[[buff.tap,'タップ ×7'],[buff.all,'ぜんぶ ×3'],[S.bt,'ぜんぶ ×5'],[S.bo,'タップ ×10']].filter(z=>z[0]>0).map(z=>z[1]+'（'+Math.ceil(z[0])+'秒）').join('　');$('buff').hidden=!bf;put($('buff'),bf);$('toast').classList.toggle('dn',!S.inf&&S.g>0&&(bf.match(/×/g)||[]).length>1);$('buff').classList.toggle('fv',S.inf&&S.fv>0);
+  put($('stat'),'通算 '+fmt(S.life)+'ページ / '+fmt(S.taps)+'タップ / 進級 '+S.g+'回'+(S.ix?' / 終わらない夜 最高'+S.ix+'階':'')+(S.mc>1?' / 最高コンボ '+S.mc:''));put($('now'),'いま：'+(S.st?'冬の校舎・':'')+kan(S.g)+'年生　'+hms(S.rt)+(S.part?'（途中から）':''));
   const rk=S.g+':'+S.rec.length+':'+S.st+S.xm;if(rk!==recKey){recKey=rk;drawRec()}
 }
 let recKey='';
@@ -1403,7 +1696,7 @@ function drawRec(){
 }
 let wOpen=false;
 function drawHist(){
-  const h=$('hist');h.textContent='';{const n=document.createElement('p');n.className='note';n.textContent='数は、2026年12月11日の時点で集計したものです。';h.append(n)}HORD.forEach(i=>{const[q,w,t]=HIST[i];if(q==='inf'&&!S.ix||q==='fin'&&!S.fn)return;const e=document.createElement('div');if(S.h.includes(i)){e.className='hi';const a=document.createElement('time'),p=document.createElement('p');a.textContent=w;picText(p,t);e.append(a,p)}else{e.className='hi lock';e.textContent=q==='dawn'?'夜が明けると読めます':q==='inf'?'終わらない夜で∞に着くと読めます':q[0]==='t'?'ノートを通算 '+fmt(+q.slice(1))+'回まわすと読めます':q[0]==='g'?kan(+q.slice(1))+'年生になると読めます':'通算 '+fmt(q)+'ページで読めます'}h.append(e)});
+  const h=$('hist');h.textContent='';{const n=document.createElement('p');n.className='note';n.textContent='数は、2026年12月11日の時点で集計したものです。';h.append(n)}HORD.forEach(i=>{const[q,w,t]=HIST[i];if(q==='inf'&&!S.ix||q==='fin'&&!S.fn)return;const e=document.createElement('div');if(S.h.includes(i)){e.className='hi';const a=document.createElement('time'),p=document.createElement('p');a.textContent=w;picText(p,t);e.append(a,p)}else{e.className='hi lock';e.textContent=q==='dawn'?'夜が明けると読めます':q==='inf'?'終わらない夜で∞に着くと読めます':q[0]==='t'?'日記を通算 '+fmt(+q.slice(1))+'回まわすと読めます':q[0]==='g'?kan(+q.slice(1))+'年生になると読めます':'通算 '+fmt(q)+'ページで読めます'}h.append(e)});
   if(S.xm>2){const q=document.createElement('details'),m=document.createElement('summary');m.textContent='冬の日記　'+S.xd+'/24';q.open=wOpen;q.ontoggle=()=>{wOpen=q.open};q.append(m);h.append(q);
     GIFTS.forEach((x,i)=>{const e=document.createElement('div'),a=document.createElement('time'),p=document.createElement('p');if(i<S.xd){e.className='hi';a.textContent='12月'+(i+1)+'日';p.textContent=x[2];e.append(a,p);q.append(e)}else if(i===S.xd){e.className='hi lock';e.textContent='12月'+(i+1)+'日の窓を開けると読めます';q.append(e)}})}
   const n=document.createElement('p');n.className='note';n.textContent='れきしは、2026年12月11日までの記録を集計したものです。「だれかの一頁」「冬の日記」「∞階の朝」は、すべて架空です。';h.append(n);
@@ -1411,11 +1704,56 @@ function drawHist(){
 function unlock(){let f=false;HORD.forEach(i=>{const[q,w,t]=HIST[i];if(!S.h.includes(i)&&hOK(q)){S.h.push(i);f=true;toast('れきし　'+w+'\n'+t)}});if(f){histJot();drawHist();save()}}
 function drawEmo(){
   const list=emos(),k=list.filter(e=>S.em[e[0]]).length;$('emn').textContent='夜空を流れる絵文字にさわると届きます。'+k+'/'+list.length+'種類（1種類ごとに増え方 +1%）';
-  $('czs').textContent='';$('czh').hidden=!S.ix&&!S.cz;if(!$('czh').hidden){$('czh').textContent='星座図鑑　'+S.cz+'/'+CZ.length;CZ.forEach((z,i)=>{const d=document.createElement('div'),c=document.createElement('canvas'),t=c.getContext('2d'),q=(x,y,w,h,k)=>{t.fillStyle=k;t.fillRect(x,y,w,h)};d.className='em';c.width=c.height=18;if(i<S.cz)czDraw(q,z,1,2);else q(5,5,8,8,'#4a3d72');d.append(c,document.createTextNode(i<S.cz?z[0]:'？'));$('czs').append(d)})}
+  $('czs').textContent='';$('czh').hidden=!S.ix&&!S.cz;if(!$('czh').hidden){$('czh').textContent='星座図鑑　'+S.cz+'/'+CZ.length;CZ.forEach((z,i)=>{const d=document.createElement('div'),c=document.createElement('canvas'),t=c.getContext('2d'),q=(x,y,w,h,k)=>{t.fillStyle=k;t.fillRect(x,y,w,h)};d.className='em';c.width=c.height=18;if(i<S.cz){t.globalAlpha=.5;t.drawImage(czArt(i),0,0);t.globalAlpha=1;czDraw(q,z,1,2)}else q(5,5,8,8,'#4a3d72');d.append(c,document.createTextNode(i<S.cz?z[0]:'？'));$('czs').append(d)})}
   $('ems').textContent='';for(const[e,,info]of list){const d=document.createElement('div');d.className='em';const c=document.createElement('canvas');c.width=c.height=18;if(S.em[e])c.getContext('2d').drawImage(emo(e),0,0);else{const t=c.getContext('2d');t.fillStyle='#4a3d72';t.fillRect(5,5,8,8)}d.append(c,document.createTextNode(S.em[e]?info:'？'));$('ems').append(d)}
 }
-document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(q=>{q.setAttribute('aria-selected',q===b);$(q.dataset.t).hidden=q!==b});purse();drawAch()});
-function tickLine(){$('tick').textContent='だれかの一頁「'+pick(LINES)+'」'}
+const tabNow=()=>document.querySelector('nav [aria-selected=true]').dataset.t;
+function tab(t){document.querySelectorAll('nav button').forEach(q=>{const on=q.dataset.t===t;q.setAttribute('aria-selected',on);$(q.dataset.t).hidden=!on});purse();drawAch()}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{const t=b.dataset.t;if(t==='rec'&&S.bd){S.bd=0;tab(t);if(narrow())sheet(true);dotDraw();save();backup();return}if(!narrow()){tab(t);return}if(shOpen&&tabNow()===t){sheet(false);return}tab(t);sheet(true)});
+// ==== 引き出しパネル(せまい画面) ==== 2026-12-21 ゲームの画面を広く見せるため、購買部やきろくは下にしまっておく
+// タブをタップするか、上へなぞると開く。下へなぞる、同じタブをもう一度タップする、つまみをタップする、で閉じる
+// 開くと校舎の画面も同じだけ上へずれるので、ノートは隠れず、買いながらタップできる
+let shOpen=false,shY=0,shT=0;const narrow=()=>innerWidth<760,pnl=$('panel');
+const shMax=()=>pnl.offsetHeight-peek();
+const peek=()=>{const n=document.querySelector('nav');return n.offsetTop+n.offsetHeight};
+function shPos(y){shY=y;pnl.style.transform='translateY('+y+'px)';cv.style.transform='translateY('+Math.min(0,y-shMax())+'px)'}
+function shMv(on,out){for(const e of[pnl,cv]){e.classList.toggle('mv',on);e.classList.toggle('out',!!out)}}
+function sheet(open,snap){
+  if(!narrow())return;clearTimeout(shT);if(!open&&shOpen)dotSeen();shOpen=open;$('grab').setAttribute('aria-expanded',open);$('grab').setAttribute('aria-label',open?'とじる':'購買部やきろくを開く');
+  if(open){pnl.classList.remove('shut');dotDraw()}else if(pnl.contains(document.activeElement)&&!document.activeElement.closest('#head'))$('grab').focus({preventScroll:true});
+  shMv(!snap&&!calm,!open);shPos(open?0:shMax());
+  shT=setTimeout(()=>{shMv(false);if(!shOpen)pnl.classList.add('shut')},snap||calm?0:320);
+}
+function shFit(){ // 画面の大きさや、見えている帯の高さが変わったとき
+  if(!narrow()){clearTimeout(shT);shMv(false);pnl.classList.remove('shut');pnl.style.transform=cv.style.transform='';return}
+  $('app').style.setProperty('--peek',peek()+'px');if(!shD)sheet(shOpen,true);
+}
+// 指で動かす。つまんだ所から指についてきて、はなすと、勢いか近いほうへ動く。動いている途中でもつかめる
+let shD=null,shNoClick=0;
+function shDown(y,id){const m=new DOMMatrixReadOnly(getComputedStyle(pnl).transform).m42;shD={y0:y,b:m,on:0,id,h:[[performance.now(),y]]}}
+function shMove(y){const d=shD,v=y-d.y0;if(!d.on){if(Math.abs(v)<6)return false;d.on=1;d.y0=y;clearTimeout(shT);shMv(false);pnl.classList.remove('shut')}
+  const M=shMax();let t=d.b+y-d.y0;if(t<0)t=0;if(t>M)t=M;shPos(t);d.h.push([performance.now(),y]);if(d.h.length>6)d.h.shift();return true}
+function shUp(){const d=shD;shD=null;if(!d||!d.on)return;shNoClick=performance.now();const a=d.h[0],b=d.h[d.h.length-1],sp=performance.now()-b[0]>90?0:(b[1]-a[1])/Math.max(1,b[0]-a[0]);sheet(Math.abs(sp)>.3?sp<0:shY<shMax()/2)}
+$('head').addEventListener('pointerdown',e=>{if(!narrow()||e.button||shD||e.target.closest('#day'))return;shDown(e.clientY,e.pointerId)});
+addEventListener('pointermove',e=>{if(shD&&shD.id===e.pointerId)shMove(e.clientY)});
+for(const k of['pointerup','pointercancel'])addEventListener(k,e=>{if(shD&&shD.id===e.pointerId)shUp()});
+$('head').addEventListener('click',e=>{if(performance.now()-shNoClick<350){e.stopPropagation();e.preventDefault()}},true); // なぞったあとの指はなしを、タップにしない
+$('grab').onclick=()=>sheet(!shOpen);
+addEventListener('keydown',e=>{if(e.key==='Escape'&&shOpen&&$('modal').hidden)sheet(false)});
+// 中身がいちばん上まで来ているときは、そのまま下へなぞって閉じられる
+let shC=null;
+pnl.addEventListener('touchstart',e=>{const t=e.target.closest('.tab');shC=narrow()&&shOpen&&t&&e.touches.length===1&&!e.target.closest('textarea,input')?{t,x:e.touches[0].clientX,y:e.touches[0].clientY,s:0}:null},{passive:true});
+pnl.addEventListener('touchmove',e=>{if(!shC)return;const q=e.touches[0],dx=q.clientX-shC.x,dy=q.clientY-shC.y;
+  if(!shC.s){if(!dx&&!dy)return;if(shC.t.scrollTop<=0&&dy>0&&dy>Math.abs(dx)&&e.cancelable){shC.s=1;shDown(shC.y,'t')}else{shC=null;return}}
+  if(e.cancelable)e.preventDefault();shMove(q.clientY)},{passive:false});
+for(const k of['touchend','touchcancel'])pnl.addEventListener(k,()=>{if(shC&&shC.s){shC=null;shUp()}});
+// しまっているあいだに、新しく買えるようになったものがあれば、購買部の名前に赤い点をつける
+let dotOld=new Set();
+const dotCan=()=>[...$('shop').querySelectorAll('.it:not(.no)')].filter(b=>{for(let e=b;e&&e.id!=='shop';e=e.parentElement)if(e.hidden||e.style.display==='none')return false;return!!b.querySelector('.pr')});
+function dotSeen(){dotOld=new Set(dotCan())}
+function dotDraw(){document.querySelector('[data-t=rec]').classList.toggle('dot',!!S.bd);const b=document.querySelector('[data-t=shop]'),can=dotCan();for(const x of dotOld)if(!can.includes(x))dotOld.delete(x);b.classList.toggle('dot',narrow()&&!shOpen&&can.some(x=>!dotOld.has(x)))}
+setInterval(()=>{if(!document.hidden)dotDraw()},1000);
+function tickLine(){const w=S.st&&S.dy<24;$('tl').textContent=(w?'「':'だれかの一頁「')+pick(w?LINES.filter(q=>q.length<=20):LINES)+'」'} // 冬は右にボタンがあるので、短いひとことだけ
 function muteUI(){$('mute').setAttribute('aria-expanded',!$('vol').hidden);$('mute').setAttribute('aria-label','音の設定');$('bgp').textContent='別タブでも鳴らす：'+(S.bgp?'オン':'オフ');$('bgp').setAttribute('aria-pressed',!!S.bgp);$('vm').textContent=S.mute?'音を出す':'音を消す';for(const k of['vb','vs']){$(k).value=S[k];$(k+'o').textContent=S[k];$(k+'m').disabled=S[k]<=0;$(k+'p').disabled=S[k]>=10}setVol();$('w').setAttribute('d',S.mute?'M7 4h1v1H7zM8 5h1v1H8zM9 4h1v1H9zM7 7h1v1H7zM9 7h1v1H9zM8 6h1v1H8z':'M7 4h1v4H7zM9 2h1v8H9z')}
 function wayUI(){
   const any=[inA,inB,goB,mvB].some(b=>b.style.display!=='none');$('mnu').hidden=!any;$('mnu').classList.toggle('new',goB.style.display!=='none'&&!S.inf||inA.style.display!=='none');if(!any)$('way').hidden=true;
@@ -1450,11 +1788,13 @@ function scoreCard(){
   const rows=[['通算',fmt(S.life)+'ページ'],['タップ',fmt(S.taps)+'回']];
   for(const w of S.xm>2?[0,1]:[0]){const l=S.rec.filter(q=>(q.w?1:0)===w),f=l.filter(q=>!q.part),n=l.length+S.rx[w];rows.push([(w?'冬の校舎':'いつもの校舎')+'の最速',f.length?hms(Math.min(...f.map(q=>q.s)))+'（'+n+'周）':'まだ']) } // 校舎ごとの最速
   if(S.ix)rows.push(['終わらない夜','最高 '+S.ix+'階'+(S.inm?'・∞ '+S.inm:'')]);
-  rows.push(['絵文字',EMO.filter(e=>S.em[e[0]]).length+'/'+EMO.length]);
-  x.globalAlpha=.55;Q(14,116,W-28,rows.length*20+8,'#0d0b22');x.globalAlpha=1; // 文字のうしろを暗くして読みやすく
-  rows.forEach(([a,b],i)=>{const y=120+i*20;Q(18,y+18,W-36,1,'#ffffff22');T(a,22,y+2,'#c9b8ff',11);T(b,W-22,y+1,'#fff4e0',12,'right')}); // 文字と罫線のあいだを広めに
+  if(S.mc>1)rows.push(['最高コンボ',S.mc+'コンボ']);
+  rows.push(['絵文字図鑑',EMO.filter(e=>S.em[e[0]]).length+'/'+EMO.length]);
+  const rh=rows.length>6?17:20; // 7行のときは、行のあいだをつめて、同じ高さにおさめる
+  x.globalAlpha=.55;Q(14,116,W-28,rows.length*rh+8,'#0d0b22');x.globalAlpha=1; // 文字のうしろを暗くして読みやすく
+  rows.forEach(([a,b],i)=>{const y=120+i*rh;Q(18,y+rh-2,W-36,1,'#ffffff22');T(a,22,y+(rh>17?2:1),'#c9b8ff',11);T(b,W-22,y+(rh>17?1:0),'#fff4e0',12,'right')}); // 文字と罫線のあいだを広めに
   // ごほうびは、称号として並べる。まだのものは、うすく
-  let ty=128+rows.length*20;T('ごほうび',W/2,ty,'#ffd27a',12,'center');ty+=22;
+  let ty=128+rows.length*rh;T('ごほうび',W/2,ty,'#ffd27a',12,'center');ty+=22;
   ACH.forEach((q,i)=>{const on=S.ac[q[0]],hid=q[5]&&q[5]()&&!on,cx2=26,cy2=ty+i*29;// 1つずつ横長の札に、名前だけ
     Q(18,cy2-4,W-36,26,on?'#3a2e3c':'#0d0b22b0');x.globalAlpha=on?1:.42; // 札は暗く敷いて、中身だけうすくif(on){Q(18,cy2-4,W-36,1,'#ffd27a88');Q(18,cy2+21,W-36,1,'#ffd27a88')}
     if(ART[q[0]])ART[q[0]].forEach(([a,b,u,v,col],k)=>Q(cx2+a,cy2+b,u,v,on?col:k%2?'#8a7cb8':'#a596d4'));else{x.drawImage(emo('💮'),cx2,cy2);if(!on){x.globalCompositeOperation='source-atop';Q(cx2,cy2,18,18,'#a596d4');x.globalCompositeOperation='source-over'}}
@@ -1466,11 +1806,11 @@ $('card').onclick=()=>{const big=scoreCard(),url=big.toDataURL('image/png');
   big.toBlob(b=>{let f=null;try{const ff=new File([b],'nikki-kiroku.png',{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[ff]}))f=ff}catch(e){}
     const cp=!f&&window.ClipboardItem&&navigator.clipboard&&navigator.clipboard.write;
     ask('スコア画面',f?'「共有する」を押すと送れます。':cp?'「画像をコピー」を押すとコピーできます。':'画像を長押しすると、保存できることがあります。',
-      f?'共有する':cp?'画像をコピー':'閉じる',f||cp?'閉じる':'',
+      f?'共有する':cp?'画像をコピー':'とじる',f||cp?'とじる':'',
       f?()=>{navigator.share({files:[f],title:'まわれ！交換日記のきろく'}).catch(()=>{})}:cp?()=>{navigator.clipboard.write([new ClipboardItem({'image/png':b})]).then(()=>toast('画像をコピーしました。'),()=>toast('コピーできませんでした。\n画像を長押しするか、画面を写してください。'))}:null);
     $('modal').classList.add('card');const m=$('mi');m.src=url;m.hidden=false},'image/png')};
 const codeBox=(v,ro)=>{const m=$('mc');m.value=v;m.readOnly=!!ro;m.hidden=false};
-$('exp').onclick=()=>{save();const t=pack();copyText(t,'','',w=>{ask('コードを出しました',w?'クリップボードにコピーしました。\nメモなどに貼りつけて、とっておいてください。':'自動ではコピーできませんでした。\n下のコードを長押しして、コピーしてください。','閉じる');codeBox(t,1)})};
+$('exp').onclick=()=>{S.bk=1;S.bd=opS=0;dotDraw();save();const t=pack();copyText(t,'','',w=>{ask('コードを出しました',w?'クリップボードにコピーしました。\nメモなどに貼りつけて、とっておいてください。':'自動ではコピーできませんでした。\n下のコードを長押しして、コピーしてください。','とじる');codeBox(t,1)})};
 // 引き継ぎコードを読みこむ。入力欄は、ボタンを押してから画面の上寄りに出す(スマホのキーボードと重ならないように)
 const impAsk=(v,err)=>{ask('コードを読みこむ',err||'引き継ぎコードを、下に貼りつけてください。','読みこむ','やめる',()=>{const raw=$('mc').value;let o;try{const t=raw.replace(/\s/g,'');o=t.startsWith('nk1')?unpack(t):JSON.parse(decodeURIComponent(escape(atob(t))));if(!o||!o.n)throw 0}catch(e){impAsk(raw,'このコードは読めませんでした。\nたしかめて、もう一度貼りつけてください。');return}
   ask('読みこみますか？','いまの記録は、コードの記録に置きかわります。','読みこむ','やめる',()=>{S=clean(o);boot()})});codeBox(v||'',0);$('modal').classList.add('top');$('mc').focus()};
@@ -1480,8 +1820,8 @@ $('wipe').onclick=()=>ask('初期化しますか？','進級も、花丸も、�
   const ti='本当に消しますか？',m=$('m1');ask(ti,'この端末の記録を、ぜんぶ消して、はじめからにします。','消す（3）','やめる',()=>{S=fresh();save();boot();toast('ぜんぶ消して、はじめからになりました。')});$('m2').focus();
   let n=3;m.disabled=true;const iv=setInterval(()=>{if($('modal').hidden||$('mt').textContent!==ti){clearInterval(iv);m.disabled=false;return}n--;m.textContent=n>0?'消す（'+n+'）':'消す';if(n<=0){m.disabled=false;clearInterval(iv)}},1000)});
 // 引き継ぎコード。数を決まった順に並べて、短い文字にする。1周ごとのタイムは、いちばん速いものと周回数だけ入れる
-const PKI=['taps','g','lap','dawn','ever','mute','moon','part','q','used','snd','sak','aur','st','xm','dy','xd','sm','hb','hp','hm','inf','wb','sw','star','ig','ix','inm','im','fvN','fvF','fvX','cz','ft','fn','lt','bk','vs','vb','ls','bgp'],PKF=['p','run','life','rt','bt','bo','il','iL','iT','fv'];
-const KEYS={n:()=>ITEMS.map(i=>i[0]),sh:()=>GOODS.map(i=>i[0]).concat('pencil',COLS.map(i=>'c_'+i[0])),si:()=>ISH.map(i=>i[0]),cu:()=>ITM.map(i=>i[0])};
+const PKI=['taps','g','lap','dawn','ever','mute','moon','part','q','used','snd','sak','aur','st','xm','dy','xd','sm','hb','hp','hm','inf','wb','sw','star','ig','ix','inm','im','fvN','fvF','fvX','cz','ft','fn','lt','bk','vs','vb','ls','bgp','mc','hid','tn','tw'],PKF=['p','run','life','rt','bt','bo','il','iL','iT','fv'];
+const KEYS={n:()=>ITEMS.map(i=>i[0]),sh:()=>GOODS.map(i=>i[0]).concat('pencil',COLS.map(i=>'c_'+i[0]),TUNE.map(i=>i[0])),si:()=>ISH.map(i=>i[0]),cu:()=>ITM.map(i=>i[0])};
 function pack(){
   const B=[],I=x=>{x=Math.max(0,Math.floor(+x||0));while(x>127){B.push(x%128+128);x=Math.floor(x/128)}B.push(x)},F=x=>{x=+x||0;if(x<=0){I(0);return}const[m,e]=x.toExponential(5).split('e');I(Math.round(m*1e5));I(+e+30)},M=a=>{I(a.length);for(let i=0;i<a.length;i+=7){let v=0;for(let j=0;j<7;j++)if(a[i+j])v|=1<<j;I(v)}};
   I(S.t/1000);I(PKI.length);for(const k of PKI)I(S[k]);I(PKF.length);for(const k of PKF)F(S[k]);
@@ -1510,7 +1850,6 @@ cv.addEventListener('pointerdown',e=>{
   if(!S.inf&&!S.moon&&Math.hypot(x-mx,y-my)<17){catchMoon();return}
   if(!S.xm&&!S.st&&!S.inf&&Math.abs(x-(cx-77))<13&&y>gy+2&&y<gy+48&&clock-treeT>4){treeT=clock;queue.unshift(TREEW[Math.min(9,S.g)]);nextToast()} // ツリーを押すと、学年に合った一言(タップはそのまま)
   const tw=S.xm===1&&!S.st;if(S.xm&&S.xm<3&&!S.st&&Math.abs(x-(cx-77))<(tw?26:13)&&y>gy+(tw?-10:2)&&y<(tw?LH:gy+48)){atTree();return}
-  if(S.st&&S.dy<24&&S.p>=winCost()){const[k,i]=DAYS[S.dy],[a,b]=WIN[k][i];if(Math.hypot(x-cx-a,y-gy-b)<11){openDay();return}}
   if(S.inf&&asa<=0)bandTouch(x,y); // さわると動く(おまけ)。ページはいつもどおり増える
   tap()});
 cv.addEventListener('pointerup',wake);
@@ -1542,7 +1881,6 @@ function kit(ac,out){ // ac=AudioContext, out=出口
     bon(t,f,v,len){const L=Math.min(4.2,Math.max(1.5,len*1.5)),lo=f<150?1.5:1;
       for(const[m,a,k]of[[1,1,1],[1.004,.3,1.1],[2,.34*lo,.75],[3,.16*lo,.5],[4.01,.04,.3]]){const g=env(t,v*a*.8,.016,L*k);osc('sine',f*m,g,t,t+L*k*1.6+.2)}},
     pad(t,f,v,len){const a=Math.min(1.1,len*.4),g=env(t,v,a,1.4,Math.max(.05,len-a)),q=filt(g,800);osc('triangle',f,q,t,t+len+2,-4);osc('triangle',f,q,t,t+len+2,4)},
-    cho(t,f,v,len){const g=env(t,v,.16,.9,Math.max(.05,len-.22)),q=filt(g,1300);osc('triangle',f,q,t,t+len+1.2,-3);osc('sine',f,q,t,t+len+1.2,3)},
     ep(t,f,v){const g=env(t,v,.014,1.5);osc('sine',f,g,t,t+2.2);const h=env(t,v*.16,.01,.5);osc('sine',f*2,h,t,t+.9)},
     plk(t,f,v){const g=env(t,v,.007,.7),q=filt(g,1500);osc('triangle',f,q,t,t+1.1)},
     bas(t,f,v,len){const g=env(t,v,.02,.35,Math.max(.02,len-.1));osc('sine',f,g,t,t+len+.5);const h=env(t,v*.22,.02,.3,Math.max(.02,len-.2));osc('sine',f*2,h,t,t+len+.5)},
@@ -1584,7 +1922,58 @@ wr2(t,f,v){for(const[w,len,x,k]of[[0,.08,.7,1],[.1,.17,.9,.95]])ink(t+w,len,900*
     cym(t,f,v){const s=ac.createBufferSource(),h=ac.createBiquadFilter(),l=ac.createBiquadFilter(),g=env(t,v,.004,2.6);s.buffer=nz;s.loop=true;h.type='highpass';h.frequency.value=4500;l.type='lowpass';l.frequency.value=11000;s.connect(h);h.connect(l);l.connect(g);s.start(t);s.stop(t+3.6);noise(t,v*.5,.3,2200,6000)},
     fall(t,f,v,len){const s=ac.createBufferSource(),b=ac.createBiquadFilter(),g=ac.createGain();s.buffer=nz;s.loop=true;b.type='bandpass';b.Q.value=2;b.frequency.setValueAtTime(6000,t);b.frequency.exponentialRampToValueAtTime(300,t+len);g.gain.setValueAtTime(v,t);g.gain.linearRampToValueAtTime(0,t+len);g.connect(lp);s.connect(b);b.connect(g);s.start(t);s.stop(t+len+.05)}, // シューッと下がる
     boom(t,f,v){const g=env(t,v,.005,1.6),o=osc('sine',90,g,t,t+2.2);o.frequency.setValueAtTime(90,t);o.frequency.exponentialRampToValueAtTime(38,t+.5)},
+    // 終わらない夜の拍の太鼓「ドッ」。低い胴に、少し高い胴鳴りと軽い頭を足して、小さいスピーカーでも聞こえるようにする
+    dot(t,f,v){const o=osc('sine',130,env(t,v,.004,.26),t,t+.5);o.frequency.setValueAtTime(130,t);o.frequency.exponentialRampToValueAtTime(54,t+.09);const q=osc('sine',240,env(t,v*.58,.003,.11),t,t+.3);q.frequency.setValueAtTime(240,t);q.frequency.exponentialRampToValueAtTime(125,t+.06);noise(t,v*.07,.012,900,3000)},
     glk(t,f,v){const g=env(t,v,.002,.9);osc('sine',f,g,t,t+1.4);const h=env(t,v*.22,.002,.25);osc('sine',f*2.76,h,t,t+.5);const k=env(t,v*.08,.002,.12);osc('sine',f*5.4,k,t,t+.3)}, // 鈴
+  };
+}
+// 校舎の曲の楽器。角をまるく、低めにあたたかく。楽器ごとに、響き(rv)とこだま(ec)へ送る量を変えて奥行きを作る
+function kit2(ac,out,sp,room){ // room=1は、せまくて近い部屋の響き
+  let sd=7;const rnd=()=>(sd=sd*16807%2147483647)/1073741823-1;
+  const nz=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate),d=nz.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=rnd();
+  const bq=(ty,f,q,to)=>{const n=ac.createBiquadFilter();n.type=ty;n.frequency.value=f;n.Q.value=q;if(to)n.connect(to);return n},gn=(v,to)=>{const n=ac.createGain();n.gain.value=v;if(to)n.connect(to);return n};
+  const top=bq('lowpass',4300,.3,out),dry=gn(1,top);
+  // 響き: 少し遅れて入り、奥へ行くほど暗くなる
+  const L=Math.floor(ac.sampleRate*(room?1.3:3.2)),pre=Math.floor(ac.sampleRate*.022),ir=ac.createBuffer(1,L,ac.sampleRate),q=ir.getChannelData(0);let lp=0;for(let i=pre;i<L;i++){const u=(i-pre)/(L-pre);lp+=(rnd()-lp)*(.34-.24*u);q[i]=lp*Math.exp(-u*5.2)*(1-u)}
+  const cv=ac.createConvolver();cv.buffer=ir;const rv=gn(1,cv);cv.connect(gn(room?.85:1.1,bq('highpass',140,.5,top)));
+  // こだま: 付点8分のテープこだま。くり返すたびに暗く
+  const dl=ac.createDelay(2),fb=gn(.34,dl),dk=bq('lowpass',1500,.3,fb);dl.delayTime.value=sp*(sp>.95?.5:.75);dl.connect(dk);dl.connect(gn(.8,top));dl.connect(gn(.3,rv));const ec=gn(1,dl);
+  const env=(t,v,a,dec,hold=0,r=0,e=0)=>{const g=ac.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+a);if(hold)g.gain.setValueAtTime(v,t+a+hold);g.gain.setTargetAtTime(0,t+a+hold,dec/4);g.connect(dry);if(r)g.connect(gn(r,rv));if(e)g.connect(gn(e,ec));return g};
+  const osc=(ty,f,to,t,e,det=0)=>{const o=ac.createOscillator();o.type=ty;o.frequency.value=f;o.detune.value=det;o.connect(to);o.start(t);o.stop(e);return o};
+  const vib=(o,t,e,hz,cent,wait)=>{const l=ac.createOscillator(),g=gn(0,o.detune);l.frequency.value=hz;g.gain.setValueAtTime(0,t+wait);g.gain.linearRampToValueAtTime(cent,t+wait+.5);l.connect(g);l.start(t);l.stop(e)};
+  const noise=(t,v,a,len,lo,hi,r=0)=>{const s=ac.createBufferSource(),g=env(t,v,a,len,0,r);s.buffer=nz;s.connect(bq('highpass',lo,.5,bq('lowpass',hi,.5,g)));s.start(t,(t*.618)%1.2);s.stop(t+a+len*1.6+.05)};
+  return{
+    // フェルトピアノ: 倍音ごとに消える速さがちがう。弦2本ぶんのごくわずかなずれと、ハンマーの布の音
+    fp(t,f,v,len){const T=Math.min(5,3.4*(220/f)**.45),D=Math.min(T,len*1.5+.7);
+      [1,.42,.2,.09,.045,.02].forEach((a,i)=>{const n=i+1,x=f*n*Math.sqrt(1+.00035*n*n),dc=D/n**.65,g=env(t,v*a,.007+.004/n,dc,0,.3);osc('sine',x,g,t,t+dc*1.7+.1);if(i<2)osc('sine',x,gn(.4,g),t,t+dc*1.7+.1,2.4)});noise(t,v*.1,.003,.035,120,900)},
+    // エレピ: 周波数変調。たたいた瞬間だけ少し金属っぽく、すぐ丸くなる。ゆっくりゆれる
+    ep(t,f,v,len){const D=Math.min(3.4,len*1.2+.8),g=env(t,v,.008,D,0,.24,.1),tr=gn(1,g),l=ac.createOscillator(),lg=gn(.14,tr.gain);l.frequency.value=4.3;l.connect(lg);l.start(t);l.stop(t+D*1.7);const c=osc('sine',f,tr,t,t+D*1.7),m=ac.createOscillator(),mg=ac.createGain();m.frequency.value=f;mg.gain.setValueAtTime(f*(.6+v*5),t);mg.gain.setTargetAtTime(f*.12,t,.22);m.connect(mg);mg.connect(c.frequency);m.start(t);m.stop(t+D*1.7);osc('sine',f*2,env(t,v*.12,.006,.5,0,.2),t,t+1)},
+    // オルゴール・チェレスタ
+    box(t,f,v){for(const[m,a,k]of[[1,1,1.9],[2,.1,1],[3.01,.09,.5],[5.4,.035,.16]]){const g=env(t,v*a,.004,k*(440/f)**.25,0,.5,.3);osc('sine',f*m,g,t,t+k*2+.2)}},
+    // 木の笛(アルトフルート): 遅れて入るビブラートと、うすい息
+    flt(t,f,v,len){const h=Math.max(.05,len-.16),e=t+len+.9;for(const[m,a]of[[1,1],[2,.17],[3,.07]]){const o=osc('sine',f*m,env(t,v*a,.085+.02*m,.34,h,.42,.14),t,e);vib(o,t,e,4.7,9,.3)}const s=ac.createBufferSource(),g=env(t,v*.09,.05,.25,h*.7,.3);s.buffer=nz;s.loop=true;s.connect(bq('bandpass',f*2,1.6,g));s.start(t,(t*.37)%1);s.stop(e)},
+    // 弦: のこぎり波を3本少しずらして、こもらせる
+    str(t,f,v,len){const a=Math.min(1.4,len*.42),g=env(t,v,a,1.7,Math.max(.05,len-a),.5),q=bq('lowpass',420,.4,g),e=t+len+2.4;q.frequency.setValueAtTime(420,t);q.frequency.linearRampToValueAtTime(780,t+a);for(const c of[-9,1,8])osc('sawtooth',f,q,t,e,c)},
+    // うすく刻むギター。数が多いので、軽い作りにする
+    chp(t,f,v){const g=env(t,v,.004,.42,0,.2),q=bq('lowpass',Math.min(1500,f*3),.5,g);osc('triangle',f,q,t,t+.75);osc('sawtooth',f,gn(.18,q),t,t+.75)},
+    // ナイロン弦・ハープ
+    nyl(t,f,v,len){const D=Math.min(1.9,.75+len*.5),E=t+D*1.8+.05,g=env(t,v,.004,D,0,.26,.08),q=bq('lowpass',2400,.5,g);q.frequency.setValueAtTime(Math.min(2600,f*7),t);q.frequency.setTargetAtTime(Math.max(420,f*1.6),t,.12);osc('triangle',f,q,t,E);osc('sawtooth',f,gn(.22,q),t,E,3);noise(t,v*.09,.002,.02,300,1600)},
+    // クラリネット(低い音域): 奇数の倍音だけの、木の筒のあたたかい音
+    cl(t,f,v,len){const h=Math.max(.05,len-.14),e=t+len+.7,g=env(t,v,.07,.3,h,.4,.06),q=bq('lowpass',Math.min(1900,f*4.2),.3,g);for(const[m,a]of[[1,1],[2,.05],[3,.3],[5,.11],[7,.04]]){const o=osc('sine',f*m,gn(a,q),t,e);vib(o,t,e,4.4,5,.45)}},
+    // ビブラフォン: 丸いばちでたたく鉄の板。ゆっくりゆれる
+    vb(t,f,v,len){const D=Math.min(4,len*.9+1.8),g=env(t,v,.007,D,0,.4,.12),tr=gn(1,g),l=ac.createOscillator(),lg=gn(.2,tr.gain);l.frequency.value=3.4;l.connect(lg);l.start(t);l.stop(t+D*1.7);osc('sine',f,tr,t,t+D*1.7);osc('sine',f*4,env(t,v*.07,.003,.3,0,.2),t,t+.6)},
+    // ストーブの火がはぜる、小さな音
+    pop(t,f,v){noise(t,v,.001,.012,300,1500,.15);noise(t+.045,v*.5,.001,.01,300,1100,.1)},
+    // 親指ピアノ
+    kal(t,f,v){osc('sine',f,env(t,v,.004,.85,0,.34,.16),t,t+1.6);osc('sine',f*2.9,env(t,v*.09,.002,.09,0,.2),t,t+.3);noise(t,v*.1,.002,.018,250,1200)},
+    // ウッドベース: 指ではじく丸い低音。小さいスピーカーでも聞こえるように2倍の音を足す
+    bas(t,f,v,len){const h=Math.max(.02,Math.min(len,2.6)*.45);osc('sine',f,env(t,v,.014,1.1,h),t,t+h+2.2);osc('triangle',f*2,bq('lowpass',520,.4,env(t,v*.34,.01,.55,h*.4)),t,t+h+1.4);noise(t,v*.05,.002,.03,90,500)},
+    // やわらかい太鼓・ブラシ・鈴・時計
+    kk(t,f,v){const o=osc('sine',105,env(t,v,.006,.24),t,t+.5);o.frequency.setValueAtTime(105,t);o.frequency.exponentialRampToValueAtTime(52,t+.1);osc('sine',160,env(t,v*.22,.004,.07),t,t+.2)},
+    br(t,f,v){noise(t,v,.018,.17,650,2700,.14)},
+    sh(t,f,v){noise(t,v,.012,.06,2200,4600,.08)},
+    rd(t,f,v){noise(t,v,.003,.24,2400,5000,.12)}, // シンバルを、ブラシでそっと
+    tik(t,f,v){osc('sine',f,env(t,v,.002,.05,0,.3),t,t+.12);noise(t,v*.35,.001,.014,700,2200,.2)},
   };
 }
 // ==== 曲 ====
@@ -1596,24 +1985,110 @@ function song(bpm,beats,fill){
   return{bpm,beats,ev:ev.filter(e=>e[0]<beats)};
 }
 const each=(str,per,fn)=>str.trim().split(/\s+/).forEach((c,i)=>fn(ch(c),i*per,i));
+// 終わらない夜の拍のガイドは、曲のドラムそのもの。「ぴったり」の拍ごとに「ドッ、ドッ」と4つ打ちで鳴らす(コンボの色が替わるのと同じ時)。
+// 前のドラムは拍からずれた所にも鳴っていたので、これに置きかえた。フィーバーの曲は、もともと拍ごとの太鼓が入っている。鐘や木の音のガイドは、曲に合わずやめた(2026-12-21 ユーザーが聞いて)
+const GDV=.26,gdBeat=(add,b)=>{if(GDV)for(let i=0;i<4;i++)add(b+i,'dot',36,1,GDV*(i?.86:1))};
+const song2=(bpm,beats,fill,sw=0,room=0)=>{const ev=[];let sd=11;const r=()=>(sd=sd*16807%2147483647)/1073741823-1;
+  const add=(b,vo,n,len,v,roll=0,ml=0)=>{(Array.isArray(n)?n:[n]).forEach((x,i)=>{const f=((b%1)+1)%1;ev.push([b+(sw&&Math.abs(f-.5)<.01?sw:0),vo,typeof x==='string'?midi(x):x,len,v*(1+r()*.07),r()*.008+i*roll,ml])})};
+  // メロディは、高い音ほど少し強く、フレーズの終わりは少し弱く
+  const mel=(str,vo,v,at=0,tr=0)=>{let b=at;const ks=str.trim().split(/\s+/).filter(k=>k!=='|');ks.forEach((k,i)=>{const[n,l]=k.split('/');if(n!=='-'){const m=midi(n)+tr,end=!ks[i+1]||ks[i+1][0]==='-';add(b,vo,m,+l,v*(1+(midi(n)-74)*.012)*(end?.9:1),0,1)}b+=+l});return b-at};
+  // 和音「低音:上の音,…」。perは1つの長さ
+  const prog=(str,per,at,fn)=>str.trim().split(/\s+/).filter(k=>k!=='|').forEach((k,i)=>{const[b,n]=k.split(':');fn(midi(b),n.split(',').map(midi),at+i*per,i)});
+  fill(add,mel,prog);ev.sort((a,b)=>a[0]-b[0]);return{bpm,beats,room,k2:1,ev:ev.filter(e=>e[0]<beats)}};
+// ふつうの校舎と冬の校舎の曲(2026-12-22 に作りかえた)。もとの譜面と、選ばなかった案は bgm/school/songs.js
+const SCHOOL=(()=>{
+const NA='A4/2 C5/1 E5/1 | F5/3 -/1 | D5/2 F5/1 A5/1 | G5/3 -/1 | A5/1 G5/1 E5/2 | F5/2 D5/2 | Bb4/1 D5/1 F5/2 | E5/2 -/2',
+  NB='D5/1.5 F5/.5 A5/2 | G5/2 E5/2 | C5/1 E5/1 G5/2 | F5/3 -/1 | D5/1 Bb4/1 D5/2 | E5/1 G5/1 C5/2 | A4/2 C5/2 | F5/2 -/2',
+  F9='F2:E3,A3,C4,G4',D9='D2:F3,A3,C4,D4',B9='Bb2:F3,C4,D4,A4',CS='C2:F3,Bb3,D4,G4',FA='A2:F3,A3,C4,E4',G9='G2:F3,Bb3,D4,A4',C9='C2:E3,Bb3,D4,G4',A7='A2:E3,G3,C4,E4',BM='Bb2:F3,G3,Db4,F4',F6='F2:F3,A3,C4,D4',FE='F2:F3,G3,C4,A4';
+return{
+  // ふつうの校舎「消灯後の廊下」。前からのメロディと和音を、ピアノ→笛→オルゴールと受けつぐ
+  night:song2(46,128,(add,mel,prog)=>{
+    const acc=(p,at,k)=>prog(p,4,at,(b,n,x)=>{add(x,'bas',b,3.4,.13);if(k)add(x,'fp',b+12,3.6,.055);add(x+1,'fp',n.slice(0,2),2.6,.05,.03);add(x+2,'fp',n[2],1.8,.045);if(k)add(x+2.5,'fp',n[3],1.4,.032);add(x+3,'fp',n[1],1,.036)});
+    const p1=[F9,D9,B9,CS,FA,D9,G9,C9].join(' '),p2=[B9,C9,A7,D9,G9,CS,F6,FE].join(' '),p3=[B9,C9,A7,D9,G9,CS,F6,BM].join(' ');
+    acc(p1,0,0);acc(p2,32,1);acc(p1,64,0);acc(p3,96,1);
+    mel(NA,'fp',.2,0,-12);mel(NB,'flt',.115,32,-12);mel(NB,'fp',.075,32,-12);
+    mel(NA,'box',.13,64,0);mel(NA,'fp',.06,64,-12);mel(NB,'fp',.17,96,-12);mel(NB,'flt',.05,96,-12);
+    // 弦: ひとつずつゆっくり下がる、もう1本の線
+    mel('C5/4 A4/4 A4/4 G4/4 | A4/4 F4/4 F4/4 G4/4','str',.02,64,-12);mel('F4/4 E4/4 E4/4 A4/4 | Bb4/4 Bb4/4 A4/4 G4/4','str',.03,96,-12);
+    prog(p2,4,32,(b,n,x)=>add(x,'str',n.slice(0,2),4,.012));
+    for(let b=0;b<128;b+=2)add(b,'tik',b%4?84:86,1,.011); // 廊下の奥の時計。かすかに「コッ、コッ」
+  }),
+  // 花丸の店の曲「ひみつの夜ふかし」。しのびこむ→探検→窓辺→だれか来た?→見つからなかった→1音高くなって駆けまわる
+  nightx:song2(92,256,(add,mel,prog)=>{
+    const F='F2:A3,C4,D4',G='G2:Bb3,D4,F4',C='C2:Bb3,D4,E4',A='A2:G3,C4,E4',D='D2:A3,C4,F4',B='Bb2:A3,D4,F4',BM='Bb2:Db4,F4,G4',C2='C2:G3,Bb3,E4',DM='D2:A3,D4,F4',A7='A2:G3,C#4,E4',BL='Bb2:F3,A3,D4',CS='C2:F3,Bb3,D4';
+    const band=(q,bar,k,tr=0)=>prog(q.join(' '),4,bar*4,(b0,n0,x,i)=>{const b=b0+tr,n=n0.map(m=>m+tr);
+      add(x,'bas',b,.8,.15);add(x+2,'bas',i%2?b:b>40?b-5:b+7,.7,.11);if(k&&i%2)add(x+3.5,'bas',b,.4,.07);if(k>2)add(x+1.5,'bas',b,.4,.06);
+      [.5,1.5,2.5,3.5].forEach((d,s)=>add(x+d,'kal',s%2?[n[0],n[2]]:[n[1]],.4,s%2?.054:.048));
+      if(k>1)add(x,'str',n.slice(0,2),4,k>2?.016:.012);for(let t=0;t<4;t++)add(x+t,'tik',t%2?84:86,1,.015);
+      if(k){add(x+1,'br',60,1,.012);add(x+3,'br',60,1,.014)}if(k>2){add(x,'kk',36,1,.12);add(x+2.5,'kk',36,1,.08);for(let t=0;t<4;t++)add(x+t+.5,'sh',60,1,.006)}});
+    const a=[F,F,G,C,A,D,G,C],b=[B,C2,A,D,G,BM,F,F];
+    // しのびこむ: 時計と低い音だけ。3小節目から親指ピアノ
+    prog([F,F].join(' '),4,0,(b,n,x)=>{add(x,'bas',b,.8,.14);add(x+2,'bas',b+7,.7,.1);for(let t=0;t<4;t++)add(x+t,'tik',t%2?84:86,1,.017)});band([G,C],2,0);
+    band(a,4,0);band(a,12,1);band(b,20,2);
+    // だれか来た?: 短調にして音をへらす。足あとのような低い音と、とぎれとぎれの声
+    prog([DM,DM,G,A7,DM,BL,G,C].join(' '),4,112,(b,n,x,i)=>{for(let t=0;t<4;t++)add(x+t,'tik',t%2?84:86,1,.017);add(x,'bas',b,.5,.14);add(x+1,'bas',b,.4,.07);add(x+2,'bas',b,.5,.1);if(i>3)add(x+3,'bas',b,.4,.08);add(x+2.5,'kal',n.slice(1),.4,.04);if(i>3){add(x+.5,'kal',n[0],.4,.045);add(x,'str',n.slice(0,2),4,.008+i*.0015)}});
+    band([F,D,B,CS,A,D,G,C],36,3);band(a,44,3,2);band(b,52,3,2);band([G,C,F,C],60,0);
+    // 崩すのは5か所だけ。半拍だけ早く入って、すぐ拍に戻る。伴奏と時計は、まっすぐのまま
+    const MA2='A4/.5 C5/.5 E5/.5 F5/1 -/1.5 | -/1.5 E5/.5 C5/.5 A4/1.5 | Bb4/.5 D5/.5 F5/.5 A5/1 -/1.5 | -/2 G5/.5 E5/.5 C5/1 | E5/1 C5/.5 G4/1 -/1.5 | F5/1 D5/.5 A4/1 -/1.5 | Bb4/.5 C5/.5 D5/1 F5/.5 D5/1.5 | E5/.5 D5/.5 C5/1.5 -/1.5',MA3='A4/.5 C5/.5 E5/.5 F5/1 -/1.5 | -/2 E5/.5 C5/.5 A4/1 | Bb4/.5 D5/.5 F5/.5 A5/1 -/1.5 | -/1.5 G5/.5 E5/.5 C5/1.5 | E5/1 C5/.5 G4/1 -/1.5 | F5/1 D5/.5 A4/1 -/1.5 | Bb4/.5 C5/.5 D5/1 F5/.5 D5/1.5 | E5/.5 D5/.5 C5/1.5 -/1.5',MB2='D5/2 F5/1 A5/1 | G5/2 E5/1 C5/1 | E5/2 C5/1 G4/1 | A4/3 -/1 | Bb4/1 D5/.5 G5/1.5 F5/1 | Db5/2 F5/2 | C5/3 -/1 | -/4',NA2=NA.replace('D5/2 F5/1 A5/1 | G5/3 -/1','D5/2 F5/1 A5/.5 G5/3.5 -/1'),
+      MA='A4/.5 C5/.5 E5/.5 F5/1 -/1.5 | -/2 E5/.5 C5/.5 A4/1 | Bb4/.5 D5/.5 F5/.5 A5/1 -/1.5 | -/2 G5/.5 E5/.5 C5/1 | E5/1 C5/.5 G4/1 -/1.5 | F5/1 D5/.5 A4/1 -/1.5 | Bb4/.5 C5/.5 D5/1 F5/.5 D5/1.5 | E5/.5 D5/.5 C5/1.5 -/1.5',
+      MB='D5/2 F5/1 A5/1 | G5/2 E5/1 C5/1 | E5/2 C5/1 G4/1 | A4/3 -/1 | Bb4/1 D5/1 G5/1 F5/1 | Db5/2 F5/2 | C5/3 -/1 | -/4',
+      MC='A4/.5 D5/.5 F5/.5 -/2.5 | -/4 | Bb4/.5 D5/.5 G5/.5 -/2.5 | -/2 E5/.5 C#5/.5 -/1 | A4/.5 D5/.5 F5/.5 E5/.5 D5/1 -/1 | -/2 F5/.5 D5/.5 A4/1 | Bb4/1 D5/1 F5/1 A5/1 | G5/3 -/1';
+    mel(MA,'fp',.19,16,-12);mel(MA2,'flt',.09,48,-12);mel(MA2,'fp',.09,48,-12);mel(MB,'flt',.12,80,-12);mel(MC,'fp',.17,112,-12);
+    mel(NA2,'flt',.11,144,-12);mel(NA2,'fp',.1,144,-12);mel(NA2,'box',.03,144);
+    mel(MA3,'box',.06,176,2);mel(MA3,'fp',.15,176,-10);mel('-/1.5 C5/.5 D5/1 -/1 | -/4 | -/1.5 D5/.5 F5/1 -/1 | -/4 | -/1.5 E5/.5 G5/1 -/1 | -/4 | -/4 | -/2 G4/1 Bb4/1','flt',.07,176,-10);
+    mel(MB2,'fp',.17,208,-10);mel(MB2,'flt',.08,208,-10);mel('-/4 | -/1.5 E5/.5 C5/1 -/1 | A4/.5 C5/.5 F5/1 -/2 | -/4','fp',.13,240,-12);
+  },.08),
+  // 冬の校舎「ストーブのついた教室」。まん中で、ふつうの校舎のメロディがふっと聞こえる
+  winter:song2(66,176,(add,mel,prog)=>{
+    const G='G2:F#3,B3,D4',G6='G2:E3,B3,D4',E='E2:G3,B3,D4',C='C2:E3,G3,B3',D='D2:F#3,C4,E4',A='A2:G3,C4,E4',B='B2:A3,D4,F#4',GB='B2:G3,B3,D4',CM='C2:Eb3,A3,D4';
+    const band=(q,bar,k)=>prog(q.join(' '),4,bar*4,(b,n,x,i)=>{
+      add(x,'ep',n,2,.05,.014);if(k!==1)add(x+2.5,'ep',n.slice(1),1.2,.032,.01);
+      add(x,'bas',b,2.2,.15);add(x+2.5,'bas',b,.5,.06);add(x+3,'bas',n.some(m=>(m-b-7)%12===0)?b+7:b,.9,.085);
+      add(x+1,'nyl',n[1],1,.03);add(x+1.5,'nyl',n[2],1,.034);add(x+3.5,'nyl',n[2],.8,.026);
+      if(k){add(x,'kk',36,1,k>1?.13:.08);if(k>1){add(x+2.5,'kk',36,1,.08);add(x+1,'br',60,1,.018);add(x+3,'br',60,1,.021)}}});
+    const v=[G,E,C,D],a=[G,E,C,D,G,E,D,G6],b=[C,D,B,E,A,D,G6,G6],nm=[G,E,C,D,GB,E,A,D];
+    band(v,0,1);band(a,4,2);band(b,12,2);band([G,E,C,CM],20,2);band(nm,24,1);band(a,32,2);band([C,D,G6,D],40,1);
+    const MA='D5/1 B4/1 C5/.5 D5/1.5 | B4/3 -/1 | -/1 G4/1 A4/.5 B4/1.5 | A4/2.5 -/1.5 | D5/1 B4/1 C5/.5 E5/1.5 | D5/2 B4/1 -/1 | C5/1 B4/.5 A4/1.5 F#4/1 | G4/3 -/1',
+      MB='E5/1.5 D5/.5 B4/2 | C5/1 A4/1 F#4/2 | D5/1.5 B4/.5 A4/2 | B4/3 -/1 | C5/1 E5/1 D5/1 C5/1 | D5/1 A4/1 F#4/2 | G4/3 -/1 | -/4';
+    mel(MA,'nyl',.26,16);mel(MB,'cl',.1,48,-12);mel('-/2 D5/1 B4/1 | -/4 | -/2 B4/1 G4/1 | -/4','vb',.05,80);
+    mel(NA,'vb',.125,96,2);mel(MA,'cl',.095,128,-12);mel(MA,'nyl',.06,128);mel('-/4 | -/4 | -/1 B4/1 D5/2 | -/4','vb',.05,160);
+    for(let i=0;i<58;i++)add((i*3.07+Math.sin(i*2.3)*1.1+2)%176,'pop',60,1,.02+.014*Math.sin(i*1.7)); // 火がはぜる音。拍とはそろえない
+  },.12,1),
+  // 花丸の店の曲「イブの夜の準備」。小さなジャズ
+  winterx:song2(108,256,(add0,mel,prog)=>{
+    const V={G:'G2:E3,A3,B3,D4',G3:'G2:F3,B3,E4,A4',E:'E2:G#3,C4,D4,G4',E9:'E2:G#3,B3,D4,F#4',EM:'E2:G3,B3,D4',A:'A2:G3,C4,E4,B4',D:'D2:F#3,C4,E4,B4',DB:'D2:F#3,C4,Eb4,A4',B:'B2:F#3,A3,D4',DM:'D2:F3,A3,C4,E4',C:'C3:E3,G3,B3,D4',FB:'F2:Eb3,G3,A3,D4',A7:'A2:G3,C#4,F#4,B4',GB:'B2:G3,B3,D4'};
+    const cuts=[],cut=(a,b)=>cuts.push([a,b]),add=(x,...r)=>{if(!cuts.some(([a,b])=>x>=a-.01&&x<b-.01))add0(x,...r)};
+    const pat=[[[0,0],[1.5,1]],[[.5,0],[2,1],[3.5,2]],[[1,0],[2.5,1]],[[0,0],[1.5,1],[3,1]]]; // 和音を入れる位置と、どの和音か(次の和音を先に鳴らすこともある)
+    const band=(str,bar,k)=>{const Q=str.trim().split(/\s+/).map(c=>{const[b,n]=V[c].split(':');return{b:midi(b),n:n.split(',').map(midi)}}),N=Q.length/2,at=bar*4;
+      for(let i=0;i<N;i++){const x=at+i*4;
+        for(const h of[0,1]){const q=Q[i*2+h],nx=Q[(i*2+h+1)%Q.length],same=nx.b===q.b,up=(i+h)%2?1:-1,lo=q.b>45?q.b-5:q.b+7;add(x+h*2,'bas',q.b,.85,.135);add(x+h*2+1,'bas',same?(q.n.some(m=>(m-q.b-7)%12===0)?lo:q.b):nx.b+up,.85,.11)}
+        if(k&&i%4===1)add(x+3+2/3,'bas',Q[(i*2+2)%Q.length].b,.25,.06);
+        pat[(i+bar)%4].forEach(([d,j])=>add(x+d,'ep',Q[(i*2+j)%Q.length].n,d%1?.5:.8,d%1?.034:.028,.008));
+        for(let t=0;t<4;t++){add(x+t,'chp',Q[i*2+(t>1?1:0)].n.slice(0,3),.25,t%2?.021:.015,.006);add(x+t,'rd',60,1,t%2?.0125:.009);if(t%2){add(x+t+2/3,'rd',60,1,.006);add(x+t,'br',60,1,.016)}}
+        if(k){add(x,'kk',36,1,.055);add(x+2,'kk',36,1,.045);if(i%4===3){add(x+2+2/3,'br',60,1,.014);add(x+3+1/3,'br',60,1,.012);add(x+3+2/3,'br',60,1,.017)}}}};
+    const a='G E A D B E A DB DM G3 C FB A D G G',b='C C FB FB B B E9 E9 A7 A7 A A D D DB DB',nm='G G EM EM C C D D GB GB E E A A D DB';
+    cut(141.4,144);for(const x of[144,148])cut(x+.9,x+4);cut(174.6,176);cut(206.6,208);cut(254,256);
+    band('B E A D B E A DB',0,0);band(a,4,1);band(a,12,1);band(b,20,1);band(a,28,1);band(a,36,1);band(nm,44,1);band(a,52,1);band('B E A D B E A DB',60,1);
+    const MA='D5/1 B4/.5 C5/.5 E5/1 D5/.5 B4/.5 | -/.5 E5/1 C5/.5 A4/1 B4/.5 C5/.5 | D5/1.5 F#5/.5 E5/1 D5/1 | C5/.5 B4/.5 A4/1.5 -/1.5 | -/.5 A4/.5 C5/.5 E5/.5 F5/1 D5/.5 B4/.5 | G5/1.5 E5/.5 Eb5/1 D5/.5 C5/.5 | B4/.5 C5/.5 E5/1 F#4/.5 A4/.5 C5/.5 B4/.5 | G4/1.5 -/2.5',
+      MB='E5/1.5 D5/.5 B4/1 G4/1 | Eb5/1.5 D5/.5 C5/1.5 -/.5 | D5/.5 F#5/.5 A5/1 F#5/1 D5/1 | D5/.5 C5/.5 B4/.5 G#4/.5 B4/2 | C#5/1.5 B4/.5 G4/1 F#4/1 | C5/.5 E5/.5 G5/1 E5/1 C5/1 | B4/1.5 A4/.5 F#4/1 E4/1 | -/4',
+      SO='-/.5 B4/.5 D5/.5 E5/.5 G#4/.5 B4/.5 D5/.5 C5/.5 | C5/.5 E5/.5 G5/.5 E5/.5 F#5/1 -/1 | A5/.3333 F#5/.3333 D5/.3334 B4/1 G#4/.5 B4/.5 D5/.5 F5/.5 | E5/1 C5/.5 A4/.5 Eb5/.5 C5/.5 A4/.5 F#4/.5 | -/1 F4/.5 A4/.5 C5/.5 E5/.5 D5/.5 B4/.5 | G5/.5 E5/.5 B4/.5 G4/.5 A4/.5 C5/.5 Eb5/.5 G5/.5 | E5/.3333 C5/.3333 A4/.3334 G4/1 F#4/.5 A4/.5 C5/.5 E5/.5 | D5/.5 Bb4/.5 B4/.5 G4/1.5 -/1';
+    mel('-/4 | -/4 | -/4 | -/2 A4/.5 C5/.5 B4/.5 A4/.5','vb',.07,0);
+    mel(MA,'vb',.13,16);mel(MA,'cl',.12,48,-12);mel('-/4 | -/4 | -/4 | -/2.5 F#5/.5 Eb5/.5 C5/.5 | -/4 | -/4 | -/4 | -/2 Bb4/.3333 B4/.3333 D5/.3334 E5/1','vb',.075,48);
+    mel(MB,'nyl',.25,80);mel('-/4 | -/4 | -/4 | -/4 | -/4 | -/4 | -/4 | -/.5 F#4/.5 A4/.5 C5/.5 Eb5/1 D5/1','cl',.09,80,-12);
+    mel(MA,'vb',.12,112);mel(MA,'cl',.055,112,-12);mel('D5/.3333 E5/.3333 G5/.3334 A5/1','vb',.11,142); // 伴奏が止まって、即興へ
+    mel(SO,'vb',.13,144);mel(NA,'cl',.125,176,-10);mel('-/4 | -/2.5 B4/.5 D5/.5 E5/.5 | -/4 | -/2.5 C5/.5 A4/.5 F#4/.5','vb',.07,176);
+    mel(MA,'nyl',.22,208);mel(MA,'vb',.075,208);mel('-/4 | -/2 E5/.5 C5/.5 A4/1 | -/.5 F#5/.5 E5/.5 D5/.5 C5/.5 B4/.5 -/1 | -/1 Eb5/.5 C5/.5 A4/.5 -/1.5','vb',.09,240);
+  },.165,1),
+}})();
 const SONGS={
-  // ふだんの校舎 B: 音のすくない、消灯後の廊下
-  night:song(42,64,(add,mel)=>{
-    mel('A4/2 C5/1 E5/1 F5/3 -/1 D5/2 F5/1 A5/1 G5/3 -/1 A5/1 G5/1 E5/2 F5/2 D5/2 Bb4/1 D5/1 F5/2 E5/2 -/2 D5/1.5 F5/.5 A5/2 G5/2 E5/2 C5/1 E5/1 G5/2 F5/4 D5/1 Bb4/1 D5/2 E5/1 G5/1 C5/2 A4/2 C5/2 F5/2 -/2','bon',.19,0,-12);
-    each('Fmaj7 Dm7 Bbmaj7 Csus Fmaj7 Dm7 Gm7 C Bbmaj7 C Am7 Dm7 Gm7 C F F',4,(c,b)=>{add(b,'bon',c.b,4,.14);add(b,'pad',c.n,4,.03)});
-  }),
-  // 冬 A: 雪にすいこまれる鐘
-  winter:song(48,64,(add,mel)=>{
-    mel('D5/1 B4/1 C5/1 E5/1 D5/2 A4/2 B4/1 G4/1 C5/1 E5/1 D5/3 -/1 D5/1 G5/1 E5/1 C5/1 D5/1 B4/1 G4/2 C5/1 B4/1 A4/1 D5/1 B4/3 -/1 G5/2 F#5/2 E5/1 D5/1 B4/2 C5/1 E5/1 G5/2 F#5/1 E5/1 D5/2 D5/1 B4/1 C5/1 E5/1 D5/1 G5/1 B4/2 E5/1 D5/1 A4/1 B4/.5 C5/.5 G4/3 -/1','bon',.2,0,-12);
-    each('G C G D Em C D D G C G Em Am D G G Em Bm C G Am Em D D G C G Em C D G G',2,(c,b,i)=>{add(b,'bon',c.b,2,.12);add(b,'cho',c.n,2,.024);if(i%2===0)add(b,'slg',60,1,.012)});
-  }),
+  ...SCHOOL,
   // 終わらない夜 A: 地下をゆく夜汽車。拍は120、ゆれは半分
   inf:song(120,128,(add,mel)=>{
     for(const o of[0,64]){
       mel('-/1 G4/1 Bb4/1 D5/1 C5/2 A4/2 -/1 F4/1 A4/1 C5/1 A4/3 -/1 -/1 Eb4/1 G4/1 Bb4/1 A4/2 C5/1 Eb5/1 D5/3 C5/1 Bb4/2 -/2 -/1 Bb4/.5 D5/.5 F5/2 Eb5/1 D5/1 C5/2 -/1 Bb4/1 D5/1 F5/1 D5/3 -/1 Eb5/1 D5/1 C5/1 G4/1 A4/2 C5/2 Bb4/4 -/4','bon',.2,o,-12);
       each('Ebmaj7 F Dm7 Gm7 Cm7 F7 Bbmaj7 Bb Ebmaj7 F Gm7 Dm7 Cm7 F7 Bb Bb',4,(c,b,i)=>{b+=o;add(b,'pad',c.n,4,.024);[0,.75,1.5,2.5,3].forEach((k,j)=>add(b+k,'bas',c.b+(j===4?7:0),.6,j?.1:.15));add(b+(i%2?1:1.5),'ep',c.n,1,.026)});
     }
-    for(let b=0;b<128;b+=4){add(b,'kik',36,1,.3);add(b+1.5,'kik',36,1,.15);add(b+2.5,'kik',36,1,.2);add(b+2,'rim',60,1,.07);for(let k=0;k<4;k++){add(b+k+.5,'hat',60,.5,.012);if(b>=64)add(b+k,'hat',60,.5,.006)}}
+    for(let b=0;b<128;b+=4){gdBeat(add,b);add(b+2,'rim',60,1,.07);for(let k=0;k<4;k++){add(b+k+.5,'hat',60,.5,.012);if(b>=64)add(b+k,'hat',60,.5,.006)}}
   }),
   // 朝 B: 朝のさんぽ
   dawn:song(66,48,(add,mel)=>{
@@ -1648,11 +2123,11 @@ const SONGS={
 const cv=q=>q.split(' ').map(c=>ch(c).n.map(hz)),CH={inf:cv('Ebmaj7 F Dm7 Gm7 Cm7 F7 Bbmaj7 Bb Ebmaj7 F Gm7 Dm7 Cm7 F7 Bb Bb'),fever:cv('Ebmaj7 F Dm7 Gm7 Cm7 F Bb Bb Ebmaj7 F Gm7 Dm7 Cm7 F Bb Bb')};
 // 曲をまるごと録音して、くり返し流せる1本の音にする(1音ずつ鳴らすより、ずっと軽い)
 const OC=window.OfflineAudioContext||window.webkitOfflineAudioContext;
-function tape(len,put){let c;try{c=new OC(1,Math.ceil(len*24000),24000)}catch(e){c=new OC(1,Math.ceil(len*44100),44100)}put(kit(c,c.destination));return new Promise((ok,no)=>{c.oncomplete=e=>ok(e.renderedBuffer);const q=c.startRendering();if(q&&q.then)q.then(ok,no)})}
-function loop(id,pick=()=>true){ // pick=録音する音をえらぶ(層ごとに録るとき)
+function tape(len,put,mk=kit){let c;try{c=new OC(1,Math.ceil(len*24000),24000)}catch(e){c=new OC(1,Math.ceil(len*44100),44100)}put(mk(c,c.destination));return new Promise((ok,no)=>{c.oncomplete=e=>ok(e.renderedBuffer);const q=c.startRendering();if(q&&q.then)q.then(ok,no)})}
+function loop(id,pick=()=>true,step){ // pick=録音する音をえらぶ(層ごとに録るとき)
   const s=SONGS[id],sp=60/s.bpm,T=s.beats*sp;
   // 16拍ずつ録音して足し合わせる(いっぺんに録るより3倍くらい速い)。終わりの余韻は、曲の頭に重ねる
-  let o=null,r=0,n=0;const part=a=>a>=s.beats?{d:o,r,T}:tape(Math.min(16,s.beats-a)*sp+7,k=>{for(const e of s.ev)if(e[0]>=a&&e[0]<a+16&&pick(e))k[e[1]]((e[0]-a)*sp,hz(e[2]),e[4],e[3]*sp)}).then(b=>{
+  let o=null,r=0,n=0;const part=a=>(step&&step(Math.min(a,s.beats)/16,s.beats/16),a>=s.beats)?{d:o,r,T}:tape(Math.min(16,s.beats-a)*sp+(s.k2?9:7),k=>{for(const e of s.ev)if(e[0]>=a&&e[0]<a+16&&pick(e))k[e[1]](Math.max(0,(e[0]-a)*sp+(s.k2?e[5]+.01:0)),hz(e[2]),e[4],e[3]*sp)},s.k2?(c,o)=>kit2(c,o,sp,s.room):kit).then(b=>{
     if(!o){r=b.sampleRate;n=Math.round(T*r);o=new Float32Array(n)}const d=b.getChannelData(0),z=Math.round(a*sp*r);for(let i=0;i<d.length;i++)o[(z+i)%n]+=d[i];return part(a+16)});
   return part(0);
 }
@@ -1661,39 +2136,41 @@ const se=id=>tape(id.startsWith('fv')?4.5:2.2,k=>{for(const[w,v,n,x,l]of SE[id])
 return{loop,se,hz,CH};
 })();
 // 大きさ。聞きくらべで決めた大きさから、遊びながら聞くぶん控えめに(2.4はBGMの音量の倍率)
-const MGAIN={night:.8*.75/2.4,winter:.8*.75/2.4,inf:.92*.85/2.4,dawn:.85*.75/2.4,fever:.85*.85/2.4};
-const mTape={}; // 録音した曲
+const MGAIN={night:.176,nightx:.172,winter:.213,winterx:.177,inf:.92*.85/2.4,dawn:.85*.75/2.4,fever:.85*.85/2.4};
+const mTape={},MSCH=['night','nightx','winter','winterx']; // 録音した曲 / 校舎の曲
 let mNow=null,mSrc=null,mT0=0,mB0=0;
 /* 曲を層に分けて鳴らす(2026-12-14)。base=伴奏とリズム、mel=メロディ。
    メロディは1周ごとに 出す→休む→出す→頭だけ をくり返し、長くいてもくり返しが目立たないようにする。
    フィーバー(2026-12-15 決定)：夜汽車がそのまま速いリミックスに変わる。小節の頭で、何小節目かを引きついで切りかえる。
    入るときはシンバルとドーン。戻るときは速い曲を1秒ほどで消し、シューッと下がる音と低いベースを残して、夜汽車をふわっと戻す。 */
 const ML=e=>e[5]===1,NML=e=>e[5]!==1,MCYC=[1,0,1,.25],
-  MLAY={night:{base:['night',NML],mel:['night',ML]},inf:{base:['inf',NML],mel:['inf',ML],rmx:['rmx',()=>true],tail:['rmxTail',()=>true]}},
-  RB=4*60/144; // リミックスの1小節(秒)
+  MLAY={inf:{base:['inf',NML],mel:['inf',ML],rmx:['rmx',()=>true],tail:['rmxTail',()=>true]}},
+  RB=4*60/144, // リミックスの1小節(秒)
+  FVG=.78,FVS=-2; // フィーバーの大きさと、高い音(900Hzより上)の抑えかた(dB)。はじめは急に大きく耳をつんざくので .68・-6 にしたが、おとなしすぎたので中間に(2026-12-21 ユーザーが聞いて)
 function mWant(){
   if(!ac||S.mute||S.vb<=0||document.hidden&&!S.bgp||ac.state!=='running'||still())return null; // 朝の場面は、お休み
   if(S.inf)return S.ft?'dawn':'inf';
-  return morn()&&!S.aur?'dawn':S.st?'winter':'night';
+  return morn()&&!S.aur?'dawn':TUNES[tuneOf(S.st)][0];
 }
 function mTake(w){ // まだなら録音をはじめる(層があるときは、ひとつずつ録る)
   if(mTape[w])return mTape[w].b;
+  if(MSCH.includes(w))for(const k of MSCH)if(k!==w&&mTape[k]&&mTape[k].b)delete mTape[k]; // 校舎の曲は長いので、手もとに置くのは1曲だけ
   const q=mTape[w]={b:null},L=MLAY[w]||{base:[w,()=>true]},ks=Object.keys(L),got={};
   const buf=({d,r,T})=>{const b=ac.createBuffer(1,d.length,r);b.getChannelData(0).set(d);b.T=T;return b};
   const se=id=>MUS.se(id).then(x=>{const b=ac.createBuffer(1,x.length,x.sampleRate);b.getChannelData(0).set(x.getChannelData(0));got[id]=b});
-  const next=i=>i>=ks.length?(w==='inf'?se('fvIn').then(()=>se('fvOut')):Promise.resolve()).then(()=>{q.b=got;music()}):MUS.loop(L[ks[i]][0],L[ks[i]][1]).then(o=>{got[ks[i]]=buf(o);return next(i+1)});
-  Promise.resolve().then(()=>next(0)).catch(()=>{});
+  const next=i=>i>=ks.length?(w==='inf'?se('fvIn').then(()=>se('fvOut')):Promise.resolve()).then(()=>{q.b=got;const u=mWant();if(u!==w&&MSCH.includes(w)&&MSCH.includes(u))delete mTape[w];music()}):MUS.loop(L[ks[i]][0],L[ks[i]][1],(a,b)=>{q.a=a;q.n=b;q.t=performance.now();q.t0=q.t0||q.t}).then(o=>{got[ks[i]]=buf(o);return next(i+1)});
+  Promise.resolve().then(()=>next(0)).catch(()=>setTimeout(()=>{if(mTape[w]===q)delete mTape[w]},5000)); // 失敗したら、すこし待ってやり直す
   return null;
 }
 function mStop(){clkR=1;if(!mSrc)return;const{n,o}=mSrc,t=ac.currentTime;o.gain.cancelScheduledValues(t);o.gain.setTargetAtTime(0,t,.35);for(const x of n){try{x.stop(t+2.5)}catch(e){}}setTimeout(()=>o.disconnect(),3000);mSrc=null}
 function music(){
   const w=mWant(),first=!mNow;
-  if(w!==mNow){mStop();mNow=w}
+  if(w!==mNow){if(mSrc&&MSCH.includes(w)&&MSCH.includes(mNow)&&!mTake(w))return;mStop();mNow=w} // 校舎の曲どうしは、次の曲ができるまで前の曲を流しておく
   if(!w)return;
   if(!(mSrc&&mSrc.w===w)){
     const b=mTake(w);if(!b)return;
     mkOut();const o=ac.createGain(),now=ac.currentTime,bt=w==='inf';o.gain.value=MGAIN[w];o.connect(outB);
-    const mk=(buf,v)=>{if(!buf)return null;const n=ac.createBufferSource(),g=ac.createGain();n.buffer=buf;n.loop=true;g.gain.value=v;n.connect(g);g.connect(o);return{n,g}};
+    const mk=(buf,v,dull)=>{if(!buf)return null;const n=ac.createBufferSource(),g=ac.createGain();n.buffer=buf;n.loop=true;g.gain.value=v;if(dull){const q=ac.createBiquadFilter();q.type='highshelf';q.frequency.value=900;q.gain.value=FVS;n.connect(q);q.connect(g)}else n.connect(g);g.connect(o);return{n,g}};
     const base=mk(b.base,1),mel=mk(b.mel,1);
     mT0=now+(first||bt?.3:1.8);
     if(bt){mB0=Math.ceil((beat()+.6)/4)*4;mT0=now+(mB0-beat())/2} // 夜の曲は、ゲームの拍の4つごとの頭から
@@ -1707,15 +2184,15 @@ function mLay(){const s=mSrc;if(!s)return;const t=ac.currentTime;
     if(c>=1)g.setTargetAtTime(1,st-.08,.02);else if(c<=0)g.setTargetAtTime(0,st,.6);else{g.setTargetAtTime(1,st-.08,.02);g.setTargetAtTime(0,st+s.T*c,.8)}}}
   if(s.b.rmx){const on=S.fv>0?1:0;if(on!==s.fon){s.fon=on;
     const keep=n=>{s.n.push(n);n.onended=()=>{const i=s.n.indexOf(n);if(i>=0)s.n.splice(i,1)}}, // 鳴りおわった音は名簿から外す(長く遊んでもたまらない)
-      one=(buf,at)=>{const n=ac.createBufferSource();n.buffer=buf;n.connect(s.o);n.start(at);keep(n)};
+      one=(buf,at)=>{const n=ac.createBufferSource();n.buffer=buf;const g=ac.createGain();g.gain.value=FVG;n.connect(g);g.connect(s.o);n.start(at);keep(n)};
     if(on&&!s.r){ // 入る: 夜汽車の小節の頭で、同じ小節目からリミックスへ
       const k=Math.ceil((t+.15-mT0)/2),ts=mT0+k*2,bar=k%16;
       for(const x of[s.base,s.mel]){if(!x)continue;const g=x.g.gain;g.cancelScheduledValues(t);g.setValueAtTime(g.value,ts-.01);g.linearRampToValueAtTime(0,ts+.03);try{x.n.stop(ts+.1)}catch(e){}s.n=s.n.filter(n=>n!==x.n)}
-      s.base=s.mel=null;const R=s.mk(s.b.rmx,1);R.n.start(ts,bar*RB);keep(R.n);s.r={...R,st:ts-bar*RB};one(s.b.fvIn,ts);s.fx={a:ts,B:mB0+(ts-mT0)*2}; // 画面の拍も、この時から速い曲に合わせる
+      s.base=s.mel=null;const R=s.mk(s.b.rmx,FVG,1);R.n.start(ts,bar*RB);keep(R.n);s.r={...R,st:ts-bar*RB};one(s.b.fvIn,ts);s.fx={a:ts,B:mB0+(ts-mT0)*2}; // 画面の拍も、この時から速い曲に合わせる
     }else if(!on&&s.r){ // 戻る: リミックスの小節の頭で、同じ小節目から夜汽車へ
       const r=s.r,k=Math.ceil((t+.15-r.st)/RB),ts=r.st+k*RB,bar=k%16,g=r.g.gain;
       g.cancelScheduledValues(t);g.setValueAtTime(g.value,ts-.01);g.setTargetAtTime(0,ts,.3);try{r.n.stop(ts+2.5)}catch(e){}s.r=null;one(s.b.fvOut,ts);
-      const tl=s.mk(s.b.tail,1);tl.g.gain.setValueAtTime(1,ts);tl.g.gain.setTargetAtTime(0,ts+2,1);tl.n.start(ts,bar*2);tl.n.stop(ts+8);keep(tl.n);
+      const tl=s.mk(s.b.tail,FVG);tl.g.gain.setValueAtTime(FVG,ts);tl.g.gain.setTargetAtTime(0,ts+2,1);tl.n.start(ts,bar*2);tl.n.stop(ts+8);keep(tl.n);
       s.base=s.mk(s.b.base,1);s.mel=s.mk(s.b.mel,1);
       for(const x of[s.base,s.mel]){x.g.gain.setValueAtTime(0,ts);x.g.gain.setTargetAtTime(1,ts+.1,.6);x.n.start(ts,bar*2);keep(x.n)}
       const B=s.fx?s.fx.B+(ts-s.fx.a)*2.4:beat()+(ts-t)*2;if(s.fx)s.fx.b=ts;mT0=ts-bar*2;mB0=Math.round(B)-bar*4;s.lap=0; // 曲の頭をずらしたので、拍と周の数えかたも合わせる
@@ -1727,15 +2204,21 @@ function mBeat(){const s=mSrc,t=ac.currentTime,F=s.fx; // いま曲は何拍目�
   clkR=1;if(F&&F.b&&t>=F.b)s.fx=null;return mB0+(t-mT0)*2}
 function mSync(){if(!mSrc||!mSrc.bt||ac.state!=='running'){clkR=1;return}
   const e=mBeat()-beat();if(Math.abs(e)>.02)clock+=e/2*(Math.abs(e)>.5?1:.08)}
-setInterval(music,250);
+// 校舎の曲の準備がどこまで進んだか。null=準備中ではない。p=0〜1、s=鳴りはじめるまでの秒(まだ分からないときは-1)
+function mWait(id){
+  if(!ac||mWant()!==id)return null;if(mSrc&&mSrc.w===id)return ac.currentTime<mT0?{p:1,s:mT0-ac.currentTime}:null;
+  const q=mTape[id];if(!q||q.b||!q.n)return{p:q&&q.b?1:0,s:q&&q.b?2:-1};if(!q.a)return{p:0,s:-1};
+  const c=(q.t-q.t0)/q.a,d=q.a+Math.min(.95,(performance.now()-q.t)/c);return{p:d/q.n,s:c*(q.n-d)/1000+1.8}; // 1区切りにかかった時間から見つもる
+}
+setInterval(()=>{music();tuneTick()},250);
 let lt=Date.now(),uiT=0,saveT=0,tkT=0;
 function advance(){ // 実時間ぶん進める(閉じていた間も)
   const now=Date.now(),dt=Math.max(0,(now-lt)/1000);lt=now;
   if(dt<5&&(!document.hidden||S.bgp&&!S.mute&&ac)){if(!document.hidden)S.rt+=dt;if(S.inf)infTick(dt)}
   const aw=dt>=5&&S.inf?infAway(dt):null;
   const b=baseRate(),x=Math.min(dt,buff.all),y=Math.min(dt,S.bt),o=Math.min(x,y);gain(b*(o*15+(x-o)*3+(y-o)*5+dt-Math.max(x,y)));S.bt=Math.max(0,S.bt-dt);S.bo=Math.max(0,S.bo-dt);buff.all=Math.max(0,buff.all-dt);buff.tap=Math.max(0,buff.tap-dt);
-  if(dt>60&&aw&&aw.up>0)ask('おかえり','いない間に、校舎が'+aw.up+'階のびて、'+aw.n+'階になりました。'+(aw.st?'\nほしも'+aw.st+'個、とどいています。':''),'ただいま');
-  else if(dt>60&&b>0&&!(S.inf&&S.ft))ask('おかえり','いない間に、'+fmt(b*dt)+'ページ まわっていました。','ただいま');
+  if(dt>60&&aw&&aw.up>0)ask('おかえり','いないあいだに、校舎が'+aw.up+'階のびて、'+aw.n+'階になりました。'+(aw.st?'\nほしも'+aw.st+'個、届いています。':''),'ただいま');
+  else if(dt>60&&b>0&&!(S.inf&&S.ft))ask('おかえり','いないあいだに、'+fmt(b*dt)+'ページまわっていました。','ただいま');
   return Math.min(dt,.1);
 }
 let fT=0,lastIn=0;
@@ -1755,7 +2238,7 @@ function frame(now){
 }
 // はじめて開いた人(初期化した人も)
 const isNewbie=()=>!S.taps&&!S.g&&!S.life;
-function boot(){lt=S.t;if(S.ft)S.fv=0; /* 999階でフィーバーが止まらなくなったセーブを直す */infC=infN=infH=Math.floor(S.il);grow=-1;dawn=morn()&&!S.aur?1:0;buff={tap:0,all:0};fly=[];queue=[];drawHist();drawEmo();drawPt();muteUI();if(S.g>=10&&!S.xm){S.xm=1;dawn=1;toast('もう朝です。夜は、来ませんでした。\n校庭のツリーが、光っています。')}ui();checkSakura();checkAurora();if(!S.g&&!$('pt').hidden)document.querySelector('[data-t=shop]').click();if(S.g&&!Object.keys(S.sh).length)toast('花丸の購買部がひらいています。花丸が'+hana()+'個あります。');if(S.fn&&!S.lt)letter();if(isNewbie())ask('まわれ！交換日記','夜の校舎で、日記を次の人にまわすゲームです。\n\n日記をタップすると、ページがふえます。\nページで仲間や教室をふやすと、校舎に明かりが灯ります。\n\n24の明かりをぜんぶ灯して、朝をむかえましょう。','はじめる')}
+function boot(){lt=S.t;if(S.ft)S.fv=0; /* 999階でフィーバーが止まらなくなったセーブを直す */infC=infN=infH=Math.floor(S.il);grow=-1;dawn=morn()&&!S.aur?1:0;buff={tap:0,all:0};fly=[];queue=[];drawHist();drawEmo();drawPt();muteUI();if(S.g>=10&&!S.xm){S.xm=1;dawn=1;toast('もう朝です。夜は、来ませんでした。\n校庭のツリーが、光っています。')}ui();checkSakura();checkAurora();if(!S.g&&!$('pt').hidden)tab('shop');if(S.g&&!Object.keys(S.sh).length)toast('花丸のお店が開いています。花丸が'+hana()+'個あります。');if(S.fn&&!S.lt)letter();if(isNewbie())ask('まわれ！交換日記','夜の校舎で、日記を次の人にまわすゲームです。\n\n日記をタップすると、ページが増えます。\nページで仲間や教室を増やすと、校舎に明かりが灯ります。\n\n24の明かりをぜんぶ灯して、朝をむかえましょう。','はじめる')}
 document.addEventListener('visibilitychange',()=>{
   advance();if(document.hidden)save();if(!ac||S.mute)return;
   if(document.hidden){if(!S.bgp){music();ac.suspend().catch(()=>{})}}else wake();
@@ -1766,11 +2249,11 @@ addEventListener('pageshow',()=>{if(ac&&!document.hidden)wake()});
 setInterval(()=>{if(document.hidden&&S.bgp&&!S.mute){advance();unlock()}},1000);
 /* 公開版: 開発者モードは入っていない。入ったままの人は、もとのセーブに戻す */if(localStorage.getItem(KEY+'_real')!==null){const o=localStorage.getItem(KEY+'_real');wiped=true;if(o)localStorage.setItem(KEY,o);else localStorage.removeItem(KEY);localStorage.removeItem(KEY+'_real');location.reload()}
 addEventListener('pagehide',()=>{advance();save()});
-new ResizeObserver(resize).observe($('scene'));
-resize();boot();
+new ResizeObserver(resize).observe($('scene'));{const o=new ResizeObserver(shFit);o.observe($('app'));o.observe($('head'))}
+shFit();resize();boot();shFit();dotSeen();
 if(document.fonts&&document.fonts.load)document.fonts.load('12px DotGothic16','交換日記').then(mkLabel,mkLabel);else mkLabel();
 try{window.claude?.hot?.snapshot?.(()=>{save();return S})}catch(e){}
-window.nikki={get S(){return S},MUS,MGAIN,lay:()=>mSrc&&{w:mSrc.w,lap:mSrc.lap,fon:mSrc.fon,mel:mSrc.mel&&+mSrc.mel.g.gain.value.toFixed(2),rmx:mSrc.r?+mSrc.r.g.gain.value.toFixed(2):0,base:mSrc.base?+mSrc.base.g.gain.value.toFixed(2):0,n:mSrc.n.length,t:ac&&+(ac.currentTime-mT0).toFixed(1),clkR,e:mSrc.bt?+(mBeat()-beat()).toFixed(2):null},tch:()=>tchL.map(o=>[Math.round(o.x),Math.round(o.y),o.r]),get LW(){return LW},rabs:()=>rabs().map(b=>[b.k,Math.round(b.x),!!b.leap]),get cx(){return cx},get gy(){return gy},fx:()=>tfx.length,mus:()=>[mNow,mSrc&&mSrc.w,ac&&ac.state,mSrc&&mSrc.bt?+(mB0+(ac.currentTime-mT0)*2-beat()).toFixed(3):0],code:()=>pack(),unpack:x=>unpack(x),get clock(){return clock},play:()=>({combo,fs,fev:S.fv,fevN:S.fvN,asa,ph:+(beat()%1).toFixed(2)}),set star(v){nextF=v},inf:()=>[infN,+infH.toFixed(2),+infC.toFixed(2),shk],set clock(v){clock=v},react:()=>{spawnReact();react.x=LW/2;return react},rate,lit};
+window.nikki={get S(){return S},MUS,MGAIN,lay:()=>mSrc&&{w:mSrc.w,lap:mSrc.lap,fon:mSrc.fon,mel:mSrc.mel&&+mSrc.mel.g.gain.value.toFixed(2),rmx:mSrc.r?+mSrc.r.g.gain.value.toFixed(2):0,base:mSrc.base?+mSrc.base.g.gain.value.toFixed(2):0,n:mSrc.n.length,t:ac&&+(ac.currentTime-mT0).toFixed(1),clkR,e:mSrc.bt?+(mBeat()-beat()).toFixed(2):null},tch:()=>tchL.map(o=>[Math.round(o.x),Math.round(o.y),o.r]),get LW(){return LW},rabs:()=>rabs().map(b=>[b.k,Math.round(b.x),!!b.leap]),get cx(){return cx},get gy(){return gy},fx:()=>tfx.length,mus:()=>[mNow,mSrc&&mSrc.w,ac&&ac.state,mSrc&&mSrc.bt?+(mB0+(ac.currentTime-mT0)*2-beat()).toFixed(3):0],code:()=>pack(),unpack:x=>unpack(x),get clock(){return clock},play:()=>({combo,slip,fs,fev:S.fv,fevN:S.fvN,asa,ph:+(beat()%1).toFixed(2)}),set star(v){nextF=v},inf:()=>[infN,+infH.toFixed(2),+infC.toFixed(2),shk],set clock(v){clock=v},react:()=>{spawnReact();react.x=LW/2;return react},rate,lit};
 requestAnimationFrame(frame);
 }
 </script>
