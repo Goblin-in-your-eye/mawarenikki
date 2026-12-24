@@ -120,15 +120,15 @@ textarea{width:100%;height:72px;background:#141233;border:2px solid #5a4a91;padd
 #grab{display:none}
 @media(max-width:759.9px){
 #scene{position:absolute;left:0;right:0;top:0;bottom:var(--peek)}
-#panel{position:absolute;left:0;right:0;bottom:0;height:60%;transform:translateY(calc(100% - var(--peek)));box-shadow:0 -2px 0 #0b0920;will-change:transform}
+#panel{position:absolute;left:0;right:0;bottom:0;height:44%;transform:translateY(calc(100% - var(--peek)));box-shadow:0 -2px 0 #0b0920;will-change:transform}
 #panel.mv,#c.mv{transition:transform .3s cubic-bezier(.22,1,.36,1)}#panel.mv.out,#c.mv.out{transition-duration:.22s}
 #panel.shut .tab,#panel.shut #purse{visibility:hidden}
-#hud{z-index:0}#hud::before{content:'';position:absolute;z-index:-1;left:-16px;top:-10px;width:100vw;height:112px;background:linear-gradient(#141233e6 45%,#14123300);opacity:0;transition:opacity .25s}#app:has(#panel:not(.shut)) #hud::before{opacity:1} /* 開くと左上の数字が校舎に重なるので、うしろを暗くする */
 #head{touch-action:none;user-select:none;-webkit-user-select:none}
 #grab{display:grid;place-items:center;height:16px;border:0;padding:0;background:var(--panel);touch-action:none}#grab::before{content:'';width:44px;height:4px;background:#7a6ab0}
 #tick:not(.dy){order:3}
 nav button{touch-action:none}#panel.shut nav button{background:var(--panel);color:var(--ink);box-shadow:none}
 }
+@media(max-width:759.9px) and (max-height:720px) and (orientation:portrait){#panel{height:38%}} /* 低い画面では、校舎のほうを広く */
 nav button.dot{position:relative}nav button.dot::after{content:'';position:absolute;right:8px;top:6px;width:8px;height:8px;background:var(--red)}
 @media(min-width:760px){#app{display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr) 340px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
@@ -523,16 +523,23 @@ const bell=()=>[659,523,587,392,0,392,587,659,523].forEach((f,i)=>f&&bp(f,1.1,.0
 
 // ==== 画面のドット絵 ====
 const cv=$('c');let g=cv.getContext('2d');
-let PX=2,LW=188,LH=200,cx=94,gy=150;
+let PX=2,LW=188,LH=200,cx=94,gy=150,FH=200,OT=0; // FH=キャンバスの高さ / LH=そのうち見えている高さ / OT=上に隠れている高さ(せまい画面で、引き出しを開いたとき)
 let skyC=null,skyKey='';
 const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
 const lerp=(a,b,t)=>{const x=hex(a),y=hex(b);return'rgb('+x.map((v,i)=>Math.round(v+(y[i]-v)*t))+')'};
 const R=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),w,h)};
 const disc=(x,y,r,c,top)=>{g.fillStyle=c;for(let j=-r;j<=(top?0:r);j++){const w=Math.floor(Math.sqrt(r*r+r*.8-j*j));g.fillRect(Math.round(x)-w,Math.round(y)+j,w*2+1,1)}};
+const pxFor=r=>Math.max(2,Math.min(Math.floor(r.width/184),Math.floor((r.height-(narrow()&&shOpen?shMax():0))/230)));
 function resize(){
-  const r=$('scene').getBoundingClientRect();PX=Math.max(2,Math.min(Math.floor(r.width/184),Math.floor(r.height/230)));
-  LW=Math.ceil(r.width/PX);LH=Math.ceil(r.height/PX);cv.width=LW;cv.height=LH;cv.style.width=LW*PX+'px';cv.style.height=LH*PX+'px';
+  const r=$('scene').getBoundingClientRect();PX=pxFor(r);
+  LW=Math.ceil(r.width/PX);FH=Math.ceil(r.height/PX);cv.width=LW;cv.height=FH;cv.style.width=LW*PX+'px';cv.style.height=FH*PX+'px';view();
   cx=LW>>1;gy=LH-(LH<215?42:50);skyKey='';g.imageSmoothingEnabled=false;
+}
+// 引き出しを開いた分だけ、見えている広さに合わせて校舎の画面を組み直す(開ききると、購買部を下に置いていたころの見た目になる 2026-12-24 ユーザーの希望)
+// キャンバスは引き出しといっしょに上へずれるので、隠れた分(OT)だけ下げて描く
+function view(){
+  const h=!narrow()?0:cv.classList.contains('mv')?-new DOMMatrixReadOnly(getComputedStyle(cv).transform).m42:shOff;
+  OT=clamp(Math.floor(h/PX),0,FH-60);LH=FH-OT;
 }
 let sd=11;const sr=()=>(sd=sd*16807%2147483647)/2147483647;
 const stars=Array.from({length:110},()=>[sr(),sr(),sr()]);
@@ -907,7 +914,7 @@ function sil(k,draw,lights){ // draw()を別の絵にかき、影の色をかぶ
   lights();g=gm;g.drawImage(bkC,0,0)}const eaLit=[];
 function eaGeo(){const ER=Math.max(130,Math.round(LW*.7));return{EX:cx-20,ER,EY:LH-112+ER}} /* 2026-12-19 少し小さくして、丸みが見えるように(前は LW*.85) */
 function eaPaint(){ // 重いので、画面の大きさが変わったときだけ描いておく
-  const key=LW+'x'+LH;if(key===eaKey)return;eaKey=key;const keep=g,{EX,EY,ER}=eaGeo(),sc=LW/188,rr=(()=>{let x=9;return()=>(x=x*16807%2147483647)/2147483647})();
+  const key=LW+'x'+FH;if(key===eaKey)return;eaKey=key;const lh0=LH;LH=FH;const keep=g,{EX,EY,ER}=eaGeo(),sc=LW/188,rr=(()=>{let x=9;return()=>(x=x*16807%2147483647)/2147483647})();
   const mk=f=>{const c=document.createElement('canvas');c.width=LW;c.height=LH;g=c.getContext('2d');f();g=keep;return c};
   const glow=(x0,y0,rad,col,k)=>{for(let y=Math.max(0,y0-rad|0);y<Math.min(LH,y0+rad);y++)for(let x=Math.max(0,x0-rad|0);x<Math.min(LW,x0+rad);x++){const d=Math.hypot(x-x0,y-y0);if(d<rad){g.globalAlpha=(1-d/rad)**1.6*k;R(x,y,1,1,col)}}g.globalAlpha=1};
   const mw=x=>18+x/sc*.55+Math.sin(x/sc*.035)*14;
@@ -926,11 +933,11 @@ function eaPaint(){ // 重いので、画面の大きさが変わったときだ
     for(let a=-1.25;a<-.2;a+=.002){const x=EX+Math.cos(a)*(ER+1),y=EY+Math.sin(a)*(ER+1),t=(a+1.25)/1.05;g.globalAlpha=t*.9;R(x,y,1,2,'#ffe2a8');g.globalAlpha=t*.35;R(x,y-2,1,2,'#ffb070')}g.globalAlpha=1;
     const sx=LW-2,sy=EY-Math.sqrt(Math.max(0,ER*ER-(sx-EX)**2));glow(sx,sy-2,16,'#fff4d0',.9)});
   eaLit.length=0;for(let i=0;i<Math.round(40*sc);i++){const x=LW*(.05+rr()*.5);eaLit.push({x,y0:EY-Math.sqrt(Math.max(0,ER*ER-(x-EX)**2))+6+rr()*30,s:.2+rr()*.5,o:rr()})}
-  eaL={sky,dawnC,earth};
+  eaL={sky,dawnC,earth};LH=lh0;
 }
 function earthRise(k){
-  eaPaint();const e=upE(),dy=Math.round((1-e)*130),T=calm?0:clock;
-  const sa=clamp(k*3,0,1);g.globalAlpha=sa;g.drawImage(eaL.sky,0,0);for(const[u,o,col,a,v]of eaDust){const x=((u+T*.006*v)%1)*(LW+40)-20,y=eaMw(x)+o;g.globalAlpha=sa*a*(.6+.4*Math.sin(T*2+u*40));R(x,y,1,1,col)}g.globalAlpha=1;g.globalAlpha=e;g.drawImage(eaL.dawnC,0,0);g.globalAlpha=1;g.drawImage(eaL.earth,0,dy);
+  eaPaint();const e=upE(),dy=Math.round((1-e)*130)-OT,T=calm?0:clock; // 地球は下の端が基準。引き出しを開いた分は、描き直さずに上へずらす
+  const sa=clamp(k*3,0,1);g.globalAlpha=sa;g.drawImage(eaL.sky,0,0);for(const[u,o,col,a,v]of eaDust){const x=((u+T*.006*v)%1)*(LW+40)-20,y=eaMw(x)+o;g.globalAlpha=sa*a*(.6+.4*Math.sin(T*2+u*40));R(x,y,1,1,col)}g.globalAlpha=1;g.globalAlpha=e;g.drawImage(eaL.dawnC,0,-Math.round(OT*.65));g.globalAlpha=1;g.drawImage(eaL.earth,0,dy);
   if(e>.7)for(const l of eaLit){const q=(T*l.s*.15+l.o)%1,y=l.y0+dy-q*170,x=l.x+Math.sin(T*1.5+l.o*9)*3;g.globalAlpha=Math.min(1,(1-q)*1.6)*.9*Math.min(1,(e-.7)/.3);R(x,y,2,2,'#ffd27a');g.globalAlpha*=.35;R(x-1,y-1,4,4,'#ffe9b0')}
   g.globalAlpha=1;
 }
@@ -1262,7 +1269,7 @@ const roofUp=()=>Math.round((infH-infC)*22)+bob(), roofX=()=>shk+swy(infH);
 // ∞の朝。72階に着くと、しばらく夜が止まって朝日がのぼる
 const ASAC=['#2b2a6b','#5a4a9a','#a85f9c','#e57f86','#ffab7c','#ffd493'];
 function asaGo(){
-  hold=1;holdF=Math.floor(S.il);S.im=1;S.inm++;S.sh.c_rainbow=1;if(S.inm===1)S.col='rainbow';asa=.01;fs=[];combo=0;queue=[];tt=0;toast('∞に、着きました。');
+  hold=1;holdF=Math.floor(S.il);S.im=1;S.inm++;S.sh.c_rainbow=1;if(S.inm===1)S.col='rainbow';asa=.01;fs=[];queue=[];tt=0;toast('∞に、着きました。');
   [262,392,523].forEach(f=>bgm(f,3.5,.04));drawPt();unlock();queue=[];save();
 }
 function asaTick(dt){
@@ -1442,6 +1449,7 @@ function infPlay(dt){ // 拍の合図・コンボ・落ちてくるほし
   const ph=beat()%1,n=Math.floor(beat());
   beatN=n; // 拍のガイドの音は、曲の中に入っている(gdBeat)
   if(S.fv>0)hitT=Math.max(hitT,clock); // フィーバー中は、コンボが途切れない(ゲームの中では説明しない)。終わったら、そこから1.6秒
+  if(hold)hitT=clock+1.5; // ∞の朝では、コンボが途切れない。おしらせを閉じてから、約3秒のうちに続きをたたけばいい(2026-12-24 ユーザーの希望)
   if(combo&&clock-hitT>1.6&&!cmbHold)combo=0;
   const o=calm?0:Math.round((1-ph)*11),hot=ph>.8||ph<.2,x=cx-35-o,y=LH-42-o,w=70+o*2,c=hot?'#ffd27a':'#fff4e0';
   g.globalAlpha=hot?.95:.2+ph*.35;R(x,y,w,1,c);R(x,y,1,LH-y,c);R(x+w-1,y,1,LH-y,c);g.globalAlpha=1;
@@ -1712,16 +1720,16 @@ function tab(t){document.querySelectorAll('nav button').forEach(q=>{const on=q.d
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{const t=b.dataset.t;if(t==='rec'&&S.bd){S.bd=0;tab(t);if(narrow())sheet(true);dotDraw();save();backup();return}if(!narrow()){tab(t);return}if(shOpen&&tabNow()===t){sheet(false);return}tab(t);sheet(true)});
 // ==== 引き出しパネル(せまい画面) ==== 2026-12-21 ゲームの画面を広く見せるため、購買部やきろくは下にしまっておく
 // タブをタップするか、上へなぞると開く。下へなぞる、同じタブをもう一度タップする、つまみをタップする、で閉じる
-// 開くと校舎の画面も同じだけ上へずれるので、ノートは隠れず、買いながらタップできる
-let shOpen=false,shY=0,shT=0;const narrow=()=>innerWidth<760,pnl=$('panel');
+// 開くと、校舎の画面は残りの広さ(画面の56%。低い画面では62%)に合わせて組み直すので、校舎全体を見ながら、買ってタップできる(view)
+let shOpen=false,shY=0,shT=0,shOff=0;const narrow=()=>innerWidth<760,pnl=$('panel');
 const shMax=()=>pnl.offsetHeight-peek();
 const peek=()=>{const n=document.querySelector('nav');return n.offsetTop+n.offsetHeight};
-function shPos(y){shY=y;pnl.style.transform='translateY('+y+'px)';cv.style.transform='translateY('+Math.min(0,y-shMax())+'px)'}
+function shPos(y){shY=y;pnl.style.transform='translateY('+y+'px)';shOff=Math.max(0,shMax()-y);cv.style.transform='translateY('+-shOff+'px)'}
 function shMv(on,out){for(const e of[pnl,cv]){e.classList.toggle('mv',on);e.classList.toggle('out',!!out)}}
 function sheet(open,snap){
   if(!narrow())return;clearTimeout(shT);if(!open&&shOpen)dotSeen();shOpen=open;$('grab').setAttribute('aria-expanded',open);$('grab').setAttribute('aria-label',open?'とじる':'購買部やきろくを開く');
   if(open){pnl.classList.remove('shut');dotDraw()}else if(pnl.contains(document.activeElement)&&!document.activeElement.closest('#head'))$('grab').focus({preventScroll:true});
-  shMv(!snap&&!calm,!open);shPos(open?0:shMax());
+  shMv(!snap&&!calm,!open);shPos(open?0:shMax());if(pxFor($('scene').getBoundingClientRect())!==PX)resize();
   shT=setTimeout(()=>{shMv(false);if(!shOpen)pnl.classList.add('shut')},snap||calm?0:320);
 }
 function shFit(){ // 画面の大きさや、見えている帯の高さが変わったとき
@@ -1844,7 +1852,7 @@ function unpack(t){
 
 // ==== 入力と時間 ====
 cv.addEventListener('pointerdown',e=>{
-  if(e.button)return;const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/PX,y=(e.clientY-r.top)/PX;wake();
+  if(e.button)return;const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/PX,y=(e.clientY-r.top)/PX-OT;wake();
   if(S.inf){let q=null,m=24;for(const z of fs){const d=Math.hypot(x-z.x,y-z.y);if(d<m){m=d;q=z}}if(q){catchStar(q);return}}
   if(react&&Math.hypot(x-react.x,y-(react.sy||react.y))<26){hitT=clock+1.5;catchReact();return}const[mx,my]=moonAt();if(!S.inf&&infOpen()&&Math.hypot(x-cx,y-(gy-85))<15){infGo();return}
   if(!S.inf&&!S.moon&&Math.hypot(x-mx,y-my)<17){catchMoon();return}
@@ -2227,7 +2235,8 @@ for(const k of['pointerdown','keydown'])addEventListener(k,()=>{lastIn=performan
 const idle=now=>now-lastIn>30000&&!(S.fv>0)&&!still()&&!hold;
 function frame(now){
   if(now-fT<(idle(now)?63:30)){requestAnimationFrame(frame);return}fT=now; // 1秒に30回ほどで足りる
-  const dt=advance();mSync();draw(dt);
+  const dt=advance();mSync();view();g.setTransform(1,0,0,1,0,OT);draw(dt);if(OT)g.drawImage(cv,0,OT,LW,1,0,-OT,LW,OT); // 閉じるときに上から出てくる所は、空のいちばん上の色でうめておく
+ 
   if(shower>0){shower-=dt;if(!S.inf)shower=0;else nextR=Math.min(nextR,.35)}
   nextR-=dt;if(nextR<=0&&!react){spawnReact();nextR=rnd(28,50)*(has('road')?.5:1)*(S.inf&&sv('meteor')?.5:1)}
   uiT-=dt;if(uiT<=0){uiT=.15;ui();unlock()}
