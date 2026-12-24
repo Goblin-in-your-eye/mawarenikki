@@ -935,9 +935,11 @@ function eaPaint(){ // 重いので、画面の大きさが変わったときだ
   eaLit.length=0;for(let i=0;i<Math.round(40*sc);i++){const x=LW*(.05+rr()*.5);eaLit.push({x,y0:EY-Math.sqrt(Math.max(0,ER*ER-(x-EX)**2))+6+rr()*30,s:.2+rr()*.5,o:rr()})}
   eaL={sky,dawnC,earth};LH=lh0;
 }
+let mwA=0,mwT=-9; // 天の川の濃さ。900階から940階までかけて、じわじわ出てくる。一気に階が進んでも、5秒はかける(2026-12-24 ユーザーの希望)
 function earthRise(k){
   eaPaint();const e=upE(),dy=Math.round((1-e)*130)-OT,T=calm?0:clock; // 地球は下の端が基準。引き出しを開いた分は、描き直さずに上へずらす
-  const sa=clamp(k*3,0,1);g.globalAlpha=sa;g.drawImage(eaL.sky,0,0);for(const[u,o,col,a,v]of eaDust){const x=((u+T*.006*v)%1)*(LW+40)-20,y=eaMw(x)+o;g.globalAlpha=sa*a*(.6+.4*Math.sin(T*2+u*40));R(x,y,1,1,col)}g.globalAlpha=1;g.globalAlpha=e;g.drawImage(eaL.dawnC,0,-Math.round(OT*.65));g.globalAlpha=1;g.drawImage(eaL.earth,0,dy);
+  const mk=clamp(k/40,0,1),md=clock-mwT;if(!(md>=0&&md<1))mwA=0;else mwA=Math.min(mk*mk*(3-2*mk),mwA+md/5);mwT=clock;
+  const sa=mwA;g.globalAlpha=sa;g.drawImage(eaL.sky,0,0);for(const[u,o,col,a,v]of eaDust){const x=((u+T*.006*v)%1)*(LW+40)-20,y=eaMw(x)+o;g.globalAlpha=sa*a*(.6+.4*Math.sin(T*2+u*40));R(x,y,1,1,col)}g.globalAlpha=1;g.globalAlpha=e;g.drawImage(eaL.dawnC,0,-Math.round(OT*.65));g.globalAlpha=1;g.drawImage(eaL.earth,0,dy);
   if(e>.7)for(const l of eaLit){const q=(T*l.s*.15+l.o)%1,y=l.y0+dy-q*170,x=l.x+Math.sin(T*1.5+l.o*9)*3;g.globalAlpha=Math.min(1,(1-q)*1.6)*.9*Math.min(1,(e-.7)/.3);R(x,y,2,2,'#ffd27a');g.globalAlpha*=.35;R(x-1,y-1,4,4,'#ffe9b0')}
   g.globalAlpha=1;
 }
@@ -1501,7 +1503,7 @@ function infScene(dt){
   if(infC>=200){const b=Math.min(9,Math.floor(infC/100)),t=clamp((infC-b*100)/20,0,1);g.globalAlpha=.75;g.fillStyle=lerp(BAND[BORD[b-1]],BAND[BORD[b]],t);g.fillRect(0,0,LW,LH);g.globalAlpha=1}
   if(infC>12){for(const q of stars){const y=(q[1]*LH+infC*9)%LH;g.globalAlpha=clamp((infC-12)/20,0,1)*(.4+q[2]*.6);R(q[0]*LW,y,q[2]>.85?2:1,q[2]>.85?2:1,q[2]>.6?'#fff0c9':'#b9c8ff')}g.globalAlpha=1}
   if(infC>12)constel(1);
-  if(asa>0)asaSky();else if(fin>0){earthRise(1);finSky()}else{const e9=infC>=900;if(e9&&upE()<=.6)party();if(infC>=170)bandArt(dt);ufo(dt);if(!e9)party()} /* 900階からは、フィーバーの色やライトを地球と天の川の下に敷く(上にかぶせると、背景が消えて見えたため 2026-12-19) */touchFx(dt);
+  if(asa>0)asaSky();else if(fin>0){earthRise(99);finSky()}else{const e9=infC>=900;if(e9&&upE()<=.6)party();if(infC>=170)bandArt(dt);ufo(dt);if(!e9)party()} /* 900階からは、フィーバーの色やライトを地球と天の川の下に敷く(上にかぶせると、背景が消えて見えたため 2026-12-19) */touchFx(dt);
   // 通りすぎていく雲
   for(let n=Math.max(4,Math.floor(infC)-9);n<Math.min(19,infC+Math.max(8,(gy-70)/15));n++){ // 縦に長い画面でも、上の端の外から下りてくる
     const y=Math.round(gy-78+(infC-n)*15),x=Math.round(hs(n)*LW);
