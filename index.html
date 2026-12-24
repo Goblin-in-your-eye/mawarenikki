@@ -339,7 +339,7 @@ const ITM=[
 const ACH=[
  ['emo','絵文字のアルバム',.1,()=>EMO.filter(e=>S.em[e[0]]).length,()=>EMO.length,0,'絵文字をぜんぶ集める'],
  ['shop','大きな花丸',.2,()=>goodsAll()-goodsLeft(),()=>goodsAll(),0,'花丸のお店のもちものを、ぜんぶそろえる'],
- ['night','金の三日月',.1,()=>ISH.reduce((a,i)=>a+sv(i[0]),0),()=>ISH.reduce((a,i)=>a+i[2].length,0),()=>!S.ix,'終わらない夜のお店をそろえる'],
+ ['night','金の三日月',.1,()=>ISH.reduce((a,i)=>a+sv(i[0]),0)+S.cz,()=>ISH.reduce((a,i)=>a+i[2].length,0)+CZ.length,()=>!S.ix,'終わらない夜のお店と星座を、ぜんぶそろえる'], // 星座も数える(2026-12-24)。前の条件でもらった人は、そのまま
  ['all','金の旗',.3,()=>ITEMS.filter(i=>N(i[0])>=100).length,()=>ITEMS.length,0,'どの設備も100個にする'],
  ['fin','金色の日記',.3,()=>S.fn?999:Math.min(998,S.ix),()=>999,()=>!S.inm,'終わらない夜の999階に着く']];
 // ごほうびの絵(18×18)。[x,y,幅,高さ,色]
